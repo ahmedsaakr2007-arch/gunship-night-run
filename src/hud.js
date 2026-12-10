@@ -29,6 +29,7 @@ export class HUD {
       rockets: document.getElementById('ammo-rockets'),
       missiles: document.getElementById('ammo-missiles'),
       flares: document.getElementById('ammo-flares'),
+      aam: document.getElementById('ammo-aam'),
       alt: document.getElementById('readout-alt'),
       spd: document.getElementById('readout-spd'),
       hdg: document.getElementById('readout-hdg'),
@@ -101,6 +102,11 @@ export class HUD {
       this.el.rockets.textContent = String(w.rockets);
       this.el.missiles.textContent = String(w.missiles);
       this.el.flares.textContent = String(w.flares);
+      this.el.aam.textContent = String(w.aam);
+      if (this._sel !== w.selected) {
+        this._sel = w.selected;
+        this.root.querySelectorAll('.ammo-row[data-w]').forEach((r) => r.classList.toggle('is-sel', r.dataset.w === w.selected));
+      }
       this.el.alt.textContent = `${Math.round(s.y)} m`;
       this.el.spd.textContent = `${Math.round(s.speed * 3.6)} km/h`;
       const hdg = ((s.heading * 180 / Math.PI) % 360 + 360) % 360;

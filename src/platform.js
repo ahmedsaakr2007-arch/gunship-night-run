@@ -60,6 +60,9 @@ Platform.resumeWith = (reason) => {
   if (!pauseReasons.delete(reason)) return;
   if (pauseReasons.size === 0) Platform.emit('resume');
 };
+// Any path that actually resumes the game drops a stale manual reason, so a
+// leftover entry can never strand the player after a real visibility pause.
+Platform.clearReason = (reason) => { pauseReasons.delete(reason); };
 Platform.pauseReasons = () => Array.from(pauseReasons);
 Platform.isHeld = () => pauseReasons.size > 0;
 

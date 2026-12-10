@@ -5,6 +5,8 @@
 
 import * as THREE from 'three';
 import { ENEMY } from './config.js';
+import './enemy-extra.js';
+import { buildTankModel, buildJetModel, buildSoldierModel } from './enemy-models.js';
 
 const DEG = Math.PI / 180;
 
@@ -101,35 +103,29 @@ export class Target {
       }
       this.searchCone = this.makeSearchCone(0x9fc4ff, 60, 260);
     } else if (this.type === 'apc') {
-      const hull = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.9, 7.2), std(0x2f3a33, 0.85, 0.3));
-      hull.position.y = 1.6;
-      g.add(hull);
-      const glacis = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.2, 1.6), std(0x2f3a33, 0.85, 0.3));
-      glacis.position.set(0, 1.9, 3.6);
-      glacis.rotation.x = 0.35;
-      g.add(glacis);
-      for (const side of [-1, 1]) {
-        for (const zz of [-2.2, 0, 2.2]) {
-          const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.5, 10), std(0x14171a, 1, 0.1));
-          wheel.rotation.z = Math.PI / 2;
-          wheel.position.set(side * 1.75, 0.85, zz);
-          g.add(wheel);
-        }
-      }
-      this.turret = new THREE.Group();
-      this.turret.position.set(0, 2.7, -0.4);
-      const tBase = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.2, 0.7, 10), metal);
-      this.turret.add(tBase);
-      const gun = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 2.8, 8), std(0x14181d, 0.6, 0.7));
-      gun.rotation.x = Math.PI / 2;
-      gun.position.set(0, 0.15, 1.6);
-      this.turret.add(gun);
-      this.barrels.push(gun);
-      g.add(this.turret);
+      // main battle tank model (type id kept so scoring and objectives are unchanged)
+      const tk = buildTankModel();
+      g.add(tk.root);
+      this.turret = tk.turret;
+      this.barrels.push(tk.gun);
       const lamp = beacon(0xffaa22, 0.22);
-      lamp.position.set(0, 2.75, -2.4);
+      lamp.position.set(0, 3.9, -2.4);
       g.add(lamp);
       this.beacon = lamp;
+    } else if (this.type === 'jet') {
+      const jm = buildJetModel();
+      g.add(jm.root);
+      this.afterburner = jm.glow;
+      const lamp = beacon(0xff2a1a, 0.2);
+      lamp.position.set(0, 1.4, -2);
+      g.add(lamp);
+      this.beacon = lamp;
+      this.orbit = opts.orbit || { cx: 0, cz: 0, r: this.cfg.orbitRadius, dir: 1 };
+    } else if (this.type === 'soldier') {
+      const sm = buildSoldierModel(opts.facing || 0);
+      sm.root.scale.setScalar(2.1);
+      g.add(sm.root);
+      this.body = sm.root;
     } else if (this.type === 'mg') {
       const nest = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.5, 3.2), std(0x3a3f46, 0.95, 0.1));
       nest.position.y = 0.25;
@@ -253,6 +249,14 @@ export class Target {
 
     if (this.type === 'tank') return;
 
+    if (this.type === 'jet') this.updateJet(dt, ctx);
+    if (this.type === 'soldier') {
+      // face the aircraft and sway a little so a squad does not look frozen
+      const yaw = Math.atan2(hp.x - this.group.position.x, hp.z - this.group.position.z);
+      this.group.rotation.y += Math.atan2(Math.sin(yaw - this.group.rotation.y), Math.cos(yaw - this.group.rotation.y)) * Math.min(1, dt * 2);
+      this.body.rotation.z = Math.sin(ctx.elapsed * 1.7 + this.pathPhase * 5) * 0.03;
+    }
+
     // aim turret
     if (this.turret) {
       const local = this.group.worldToLocal(heli.group.position.clone());
@@ -308,8 +312,8 @@ export class Target {
   shoot(ctx, dist) {
     const cfg = this.cfg;
     const from = this.group.position.clone();
-    from.y += this.type === 'mg' ? 1.2 : this.type === 'apc' ? 2.9 : 2.6;
-    if (this.type !== 'mg') {
+    from.y += this.type === 'mg' ? 1.2 : this.type === 'apc' ? 2.7 : this.type === 'soldier' ? 2.5 : this.type === 'jet' ? 0 : 2.6;
+    if (this.type !== 'mg' && this.type !== 'soldier' && this.type !== 'jet') {
       from.x += Math.sin(this.group.rotation.y + (this.turret ? this.turret.rotation.y : 0)) * 2.5;
       from.z += Math.cos(this.group.rotation.y + (this.turret ? this.turret.rotation.y : 0)) * 2.5;
     }
@@ -338,6 +342,19 @@ export class Target {
     }
   }
 
+  updateJet(dt, ctx) {
+    const o = this.orbit;
+    o.a = (o.a != null ? o.a : this.pathPhase * 2) + o.dir * dt * this.cfg.speed / o.r;
+    const a = o.a;
+    this.group.position.set(o.cx + Math.sin(a) * o.r, this.cfg.altitude + Math.sin(a * 2.3) * 8, o.cz + Math.cos(a) * o.r);
+    const dx = Math.cos(a) * o.dir, dz = -Math.sin(a) * o.dir;
+    this.group.rotation.set(0, Math.atan2(dx, dz), -0.5 * o.dir, 'YXZ');
+    if (this.afterburner) {
+      const f = 0.85 + Math.sin(ctx.elapsed * 40 + this.pathPhase) * 0.15;
+      for (const g of this.afterburner) g.scale.set(1.3, f, 1.3);
+    }
+  }
+
   updateDrone(dt, ctx, toHeli, dist) {
     const hp = ctx.heli.state;
     const dir = toHeli.normalize();
@@ -360,7 +377,17 @@ export class Target {
 
   updateWreck(dt, ctx) {
     if (!this.burning) return;
-    if (this.type !== 'drone') {
+    if (this.type === 'jet' && this.group.position.y > 0.5) {
+      // shot down: nose drops and spins into the ground
+      this._fall = (this._fall || 0) + dt;
+      this.group.position.y = Math.max(0, this.group.position.y - (14 + this._fall * 40) * dt);
+      this.group.rotation.x += dt * 0.9;
+      this.group.rotation.z += dt * 2.2;
+      ctx.fx.smokePlume(this.group.position.clone(), dt);
+      if (this.group.position.y <= 0) ctx.fx.explosion(this.group.position.clone().setY(2), 2.6);
+      return;
+    }
+    if (this.type !== 'drone' && this.type !== 'soldier') {
       ctx.fx.smokePlume(this.group.position.clone().setY(this.group.position.y + 1.5), dt);
     }
     // settle / sink
@@ -377,9 +404,10 @@ export class Target {
     this.burning = true;
     const p = this.group.position.clone();
     p.y += this.radius * 0.6;
-    const scale = this.type === 'tank' ? 3.2 : this.type === 'apc' ? 1.7 : 1.35;
+    const scale = this.type === 'tank' ? 3.2 : this.type === 'jet' ? 2.4 : this.type === 'soldier' ? 0.45 : this.type === 'apc' ? 1.7 : 1.35;
+    if (this.type === 'soldier') { this.group.rotation.x = -Math.PI / 2; this.group.position.y += 0.3; }
     ctx.fx.explosion(p, scale);
-    ctx.audio?.explosion(this.type === 'tank' ? 1 : 0.7);
+    ctx.audio?.explosion(this.type === 'tank' ? 1 : this.type === 'soldier' ? 0.25 : 0.7);
     if (this.type === 'tank') {
       // fuel tank chain blast
       ctx.splash(p, this.cfg.blastRadius, this.cfg.blast, this);
@@ -397,6 +425,13 @@ export class Target {
 }
 
 // Builds the mission's target list.
+// The quay apron is a 3.2 m slab from coast-35 to coast+115: ground units on it
+// stand on its top face instead of inside it.
+function quayTop(z) {
+  const c = -260;
+  return z > c - 35 && z < c + 115 ? 3.2 : 0;
+}
+
 export function buildTargets(scene, world) {
   const coast = -260;
   const list = [];
@@ -408,8 +443,8 @@ export function buildTargets(scene, world) {
 
   add('aaa', -190, coast + 46, 1.6, { phase: 0.3 });
   add('aaa', 205, coast + 58, 1.6, { phase: 1.4 });
-  add('apc', 40, coast + 96, 0, { patrol: { ax: -40, bx: 120, az: coast + 96, bz: coast + 96, speed: 5 }, phase: 0.8 });
-  add('apc', -330, coast + 112, 0, { patrol: { ax: -420, bx: -250, az: coast + 112, bz: coast + 112, speed: 4.5 }, phase: 2.1 });
+  add('apc', 40, coast + 96, quayTop(coast + 96), { patrol: { ax: -40, bx: 120, az: coast + 96, bz: coast + 96, speed: 5 }, phase: 0.8 });
+  add('apc', -330, coast + 112, quayTop(coast + 112), { patrol: { ax: -420, bx: -250, az: coast + 112, bz: coast + 112, speed: 4.5 }, phase: 2.1 });
   // rooftop gun on the tallest warehouse roof
   const roof = (world.roofs || [])[3] || { x: 0, y: 18, z: coast + 140 };
   add('mg', roof.x + 18, roof.z + 8, roof.y, { phase: 2.7 });
@@ -418,6 +453,21 @@ export function buildTargets(scene, world) {
   // explosive props
   add('tank', 560, coast + 60, 0, { phase: 0 });
   add('tank', 634, coast + 60, 0, { phase: 1 });
+
+  // ---- extra enemy kinds: jets patrol over the harbour, infantry hold the quay.
+  // Appended after the mission targets so primaries keep their list order.
+  const ang = [0, Math.PI];
+  ang.forEach((a0, i) => {
+    add('jet', 0, 0, 105, { phase: a0 + 0.4, orbit: { cx: 60, cz: coast + 40, r: ENEMY.jet.orbitRadius + i * 60, dir: i ? -1 : 1, a: a0 } });
+  });
+  const squads = [
+    [-176, coast + 74, 0.4], [196, coast + 84, -0.6], [60, coast + 70, 1.3], [-300, coast + 90, 0.1],
+  ];
+  squads.forEach(([sx, sz, face], si) => {
+    for (let k = 0; k < 4; k++) {
+      add('soldier', sx + (k % 2) * 5.5 + Math.sin(si + k) * 2, sz + Math.floor(k / 2) * 5 + Math.cos(si * 3 + k) * 2, quayTop(sz), { phase: si * 1.7 + k, facing: face + k * 0.3 });
+    }
+  });
 
   return list;
 }

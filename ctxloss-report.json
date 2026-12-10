@@ -6,7 +6,7 @@
     "kills": 0,
     "hull": 100,
     "fuel": 99.9,
-    "time": 0.43
+    "time": 0.45
   },
   "restored": "restore requested",
   "after": {
@@ -14,10 +14,10 @@
     "restores": 1,
     "mode": "playing",
     "render": {
-      "calls": 147,
-      "triangles": 19696,
-      "programs": 15,
-      "textures": 6
+      "calls": 178,
+      "triangles": 35498,
+      "programs": 18,
+      "textures": 8
     }
   },
   "statePreserved": {
@@ -30,8 +30,8 @@
   },
   "stillSimulating": {
     "missionTimeBefore": 0.1,
-    "missionTimeAfterPlaying": 1,
-    "moved": 11.570972301410105
+    "missionTimeAfterPlaying": 0.87,
+    "moved": 9.081783965719493
   },
   "errors": []
 }

@@ -190,7 +190,9 @@ export class Game {
       show('brief');
     });
     document.getElementById('btn-launch').addEventListener('click', () => this.startMission());
-    document.getElementById('btn-resume').addEventListener('click', () => this.resume());
+    // resume must clear the manual pause reason, not just flip the game state:
+    // a stale reason keeps isHeld() true and a later visibility resume never lands.
+    document.getElementById('btn-resume').addEventListener('click', () => Platform.resumeWith('manual'));
     document.getElementById('btn-restart-pause').addEventListener('click', () => this.startMission());
     document.getElementById('btn-quit').addEventListener('click', () => this.toMenu());
     document.getElementById('btn-again').addEventListener('click', () => this.startMission());
@@ -259,6 +261,9 @@ export class Game {
 
   resume() {
     if (this.state !== 'paused') return;
+    // belt and braces: the run is running again, so no manual reason may stay
+    // held. A stale one would keep isHeld() true and swallow a later resume.
+    Platform.clearReason('manual');
     this.state = 'playing';
     this.input.setEnabled(true);
     this.showScreen(null);
@@ -339,9 +344,20 @@ export class Game {
       else if (this.state === 'paused') Platform.resumeWith('manual');
     }
     if (this.state !== 'playing') return;
-    if (inp.consume('rockets')) this.weapons.fireRockets(this.input.aimNdc(), this.targets, this.ctx);
-    if (inp.consume('flares')) this.weapons.dropFlares();
-    if (inp.consume('missiles')) this.weapons.fireMissile(this.lockedTarget, this.ctx);
+    const w = this.weapons;
+    // direct buttons select the weapon and fire it; digits only select
+    if (inp.consume('rockets')) { w.selected = 'rockets'; w.fireRockets(this.input.aimNdc(), this.targets, this.ctx); }
+    if (inp.consume('flares')) w.dropFlares();
+    if (inp.consume('missiles')) { w.selected = 'missiles'; w.fireMissile(this.lockedTarget, this.ctx); }
+    if (inp.consume('aam')) { w.selected = 'aam'; w.fireAam(this.input.aimNdc(), this.targets); }
+    if (inp.consume('sel-rockets')) w.selected = 'rockets';
+    if (inp.consume('sel-missiles')) w.selected = 'missiles';
+    if (inp.consume('sel-aam')) w.selected = 'aam';
+    if (inp.consume('fire2')) {
+      if (w.selected === 'rockets') w.fireRockets(this.input.aimNdc(), this.targets, this.ctx);
+      else if (w.selected === 'missiles') w.fireMissile(this.lockedTarget, this.ctx);
+      else w.fireAam(this.input.aimNdc(), this.targets);
+    }
   }
 
   toggleGunshipMode() {
@@ -450,6 +466,11 @@ export class Game {
     if (this.state === 'playing') this.updatePlaying(dt);
     else if (this.state === 'title') this.updateAttract(dt);
     else if (this.state === 'paused') {
+      // the pause toggle has to work while paused, so Escape can undo Escape.
+      // handleActions() only runs from updatePlaying, so consume it here too,
+      // then drop any other queued action so nothing fires on resume.
+      if (this.input.consume('pause')) Platform.resumeWith('manual');
+      this.input.pressed.clear();
       // keep the scene alive but frozen; camera holds
       this.rig.update(dt * 0.2, this.heli, null, 0, null);
     } else {

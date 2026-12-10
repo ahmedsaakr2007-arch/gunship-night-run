@@ -20,6 +20,21 @@ function segmentSphere(origin, dir, center, radius) {
   return tca - thc;
 }
 
+// Air-to-air round for the jets. Kept here, not in config.js, so the scoring
+// layer's config stays untouched. Reported to scoring as weapon 'missile'.
+export const AAM = {
+  count: 4,
+  speed: 330,
+  turnRate: 4.6,
+  damage: 150,
+  splash: 12,
+  cooldown: 1.4,
+  range: 900,
+  cone: 0.5,                // radians off the aim ray that still acquires a jet
+};
+
+export const SELECTABLE = ['rockets', 'missiles', 'aam'];
+
 export class Weapons {
   constructor({ scene, fx, world, heli, camera, audio }) {
     this.scene = scene;
@@ -36,6 +51,9 @@ export class Weapons {
     this.rockets = ROCKETS.count;
     this.missiles = MISSILES.count;
     this.flares = FLARES.count;
+    this.aam = AAM.count;
+    this.aamCooldown = 0;
+    this.selected = 'rockets';
     this.rocketCooldown = 0;
     this.rocketSalvoLeft = 0;
     this.rocketSalvoTimer = 0;
@@ -75,10 +93,21 @@ export class Weapons {
     this.rockets = ROCKETS.count;
     this.missiles = MISSILES.count;
     this.flares = FLARES.count;
+    this.aam = AAM.count;
+    this.aamCooldown = 0;
+    this.selected = 'rockets';
     this.laseProgress = 0;
     for (const p of this.projectiles) this.scene.remove(p.mesh);
     this.projectiles.length = 0;
     this.activeFlares.length = 0;
+  }
+
+  // show a round on the aircraft for every round still in the magazine
+  syncRacks() {
+    const h = this.heli;
+    if (h.rocketRounds) for (let i = 0; i < h.rocketRounds.length; i++) h.rocketRounds[i].mesh.visible = i < this.rockets;
+    if (h.aamRounds) for (let i = 0; i < h.aamRounds.length; i++) h.aamRounds[i].mesh.visible = i < this.aam;
+    if (h.missileRounds) for (let i = 0; i < h.missileRounds.length; i++) h.missileRounds[i].mesh.visible = i < this.missiles;
   }
 
   get gunReady() { return !this.overheated && this.gunCooldown <= 0 && this.ammo > 0; }
@@ -184,8 +213,9 @@ export class Weapons {
 
   spawnRocket(aimNdc, ctx) {
     const aim = this.resolveAimPoint(aimNdc);
-    const side = Math.random() < 0.5 ? -1 : 1;
-    const from = this.heli.group.localToWorld(new THREE.Vector3(side * 2.4, -0.5, 1.4));
+    // launch from the tube that is actually loaded, so the pod empties visibly
+    const rack = this.heli.rocketRounds?.[this.rockets - 1];
+    const from = this.heli.group.localToWorld(rack ? rack.local.clone() : new THREE.Vector3(2.4, -0.5, 1.4));
     const dir = new THREE.Vector3().subVectors(aim, from).normalize();
     dir.x += (Math.random() - 0.5) * 0.05;
     dir.y += (Math.random() - 0.5) * 0.05;
@@ -207,8 +237,8 @@ export class Weapons {
   fireMissile(target, ctx) {
     if (this.missiles <= 0 || this.missileCooldown > 0 || !target || !target.alive) return false;
     if (this.laseProgress < 1) return false;
-    const side = Math.random() < 0.5 ? -1 : 1;
-    const from = this.heli.group.localToWorld(new THREE.Vector3(side * 2.4, -0.4, 0.4));
+    const rail = this.heli.missileRounds?.[this.missiles - 1];
+    const from = this.heli.group.localToWorld(rail ? rail.local.clone() : new THREE.Vector3(2.4, -0.4, 0.4));
     const dir = new THREE.Vector3(0, 0, 1).applyQuaternion(this.heli.group.quaternion).normalize();
     const mesh = new THREE.Mesh(this.missileGeo, this.missileMat);
     mesh.position.copy(from);
@@ -220,6 +250,61 @@ export class Weapons {
     this.missiles -= 1;
     this.missileCooldown = MISSILES.cooldown;
     this.laseProgress = 0;
+    this.audio?.missile();
+    this.onEvent({ type: 'shotFired', weapon: 'missile', rounds: 1 });
+    return true;
+  }
+
+  /* ------------------------------------------------------------ air-to-air */
+
+  // nearest jet or drone inside a cone around the aim ray
+  airTarget(aimNdc, targets) {
+    const aim = this.aimRay(aimNdc);
+    let best = null;
+    let bestAngle = AAM.cone;
+    for (const t of targets) {
+      if (!t.alive || (t.type !== 'jet' && t.type !== 'drone')) continue;
+      const to = _v.subVectors(t.lockPoint(_v2), aim.origin);
+      const dist = to.length();
+      if (dist > AAM.range) continue;
+      const ang = Math.acos(Math.min(1, to.normalize().dot(aim.dir)));
+      if (ang < bestAngle) { bestAngle = ang; best = t; }
+    }
+    if (best) return best;
+    // nothing under the reticle (a mouse sits on a button, a thumb is off the
+    // aim area): fall back to the nearest air target in front of the nose
+    const fwd = this.heli.forward(_v3);
+    const o = this.heli.group.position;
+    let bestD = AAM.range;
+    for (const t of targets) {
+      if (!t.alive || (t.type !== 'jet' && t.type !== 'drone')) continue;
+      const to = _v.subVectors(t.lockPoint(_v2), o);
+      const dist = to.length();
+      if (dist > bestD) continue;
+      const flat = Math.hypot(to.x, to.z) || 1;
+      const cos = (to.x * fwd.x + to.z * fwd.z) / flat;
+      if (cos > Math.cos(0.75)) { bestD = dist; best = t; }
+    }
+    return best;
+  }
+
+  fireAam(aimNdc, targets) {
+    if (this.aam <= 0 || this.aamCooldown > 0) return false;
+    const target = this.airTarget(aimNdc, targets);
+    if (!target) return false;
+    const rail = this.heli.aamRounds?.[this.aam - 1];
+    const from = this.heli.group.localToWorld(rail ? rail.local.clone() : new THREE.Vector3(3.2, 0, 1.4));
+    const dir = new THREE.Vector3().subVectors(target.lockPoint(new THREE.Vector3()), from).normalize();
+    const mesh = new THREE.Mesh(this.missileGeo, this.missileMat);
+    mesh.scale.set(0.6, 0.6, 0.8);
+    mesh.position.copy(from);
+    this.scene.add(mesh);
+    this.projectiles.push({
+      kind: 'missile', air: true, mesh, pos: from.clone(), vel: dir.multiplyScalar(AAM.speed * 0.6),
+      life: 6, damage: AAM.damage, splash: AAM.splash, target,
+    });
+    this.aam -= 1;
+    this.aamCooldown = AAM.cooldown;
     this.audio?.missile();
     this.onEvent({ type: 'shotFired', weapon: 'missile', rounds: 1 });
     return true;
@@ -257,8 +342,10 @@ export class Weapons {
     }
     if (this.overheated && this.gunHeat <= GUN.resumeHeat) this.overheated = false;
 
+    this.syncRacks();
     if (this.rocketCooldown > 0) this.rocketCooldown -= dt;
     if (this.missileCooldown > 0) this.missileCooldown -= dt;
+    if (this.aamCooldown > 0) this.aamCooldown -= dt;
     if (this.flareCooldown > 0) this.flareCooldown -= dt;
 
     // rocket salvo drip
@@ -292,13 +379,13 @@ export class Weapons {
           // so the missile clears the skyline and still converges on impact
           const aim = p.target.lockPoint(_v2).clone();
           const dist = aim.distanceTo(p.pos);
-          aim.y = Math.max(aim.y, Math.min(70, dist * 0.35));
+          if (!p.air) aim.y = Math.max(aim.y, Math.min(70, dist * 0.35));
           const want = aim.sub(p.pos).normalize();
           const cur = p.vel.clone().normalize();
           const angle = cur.angleTo(want);
-          const maxStep = MISSILES.turnRate * dt;
+          const maxStep = (p.air ? AAM.turnRate : MISSILES.turnRate) * dt;
           const t = angle > 1e-5 ? Math.min(1, maxStep / angle) : 1;
-          cur.lerp(want, t).normalize().multiplyScalar(MISSILES.speed);
+          cur.lerp(want, t).normalize().multiplyScalar(p.air ? AAM.speed : MISSILES.speed);
           p.vel.copy(cur);
         } else {
           p.vel.multiplyScalar(1 + dt * 0.6);

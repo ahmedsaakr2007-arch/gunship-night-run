@@ -73,6 +73,8 @@ window.GUNSHIP = {
         rockets: w.rockets,
         missiles: w.missiles,
         flares: w.flares,
+        aam: w.aam,
+        selected: w.selected,
         gunHeat: Number(w.gunHeat.toFixed(1)),
         overheated: w.overheated,
         lase: Number(w.laseProgress.toFixed(2)),

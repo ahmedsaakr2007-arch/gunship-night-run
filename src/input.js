@@ -137,7 +137,8 @@ export class Input {
       this.keys.add(e.code);
       const map = {
         KeyQ: 'orbit', KeyT: 'thermal', KeyR: 'rockets', KeyF: 'flares',
-        KeyE: 'missiles', Escape: 'pause', KeyH: 'assist',
+        KeyE: 'missiles', KeyG: 'aam', Escape: 'pause', KeyH: 'assist',
+        Digit1: 'sel-rockets', Digit2: 'sel-missiles', Digit3: 'sel-aam', KeyX: 'fire2', Enter: 'fire2',
       };
       if (map[e.code]) { this.pressed.add(map[e.code]); }
       if (e.code === 'Space') { e.preventDefault(); this.held.add('fire'); }

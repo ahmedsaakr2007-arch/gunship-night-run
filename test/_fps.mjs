@@ -1,0 +1,12 @@
+import puppeteer from 'puppeteer-core';
+const sleep=(ms)=>new Promise(r=>setTimeout(r,ms));
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',protocolTimeout:180000,args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--mute-audio']});
+const p=await b.newPage(); await p.setViewport({width:412,height:915,deviceScaleFactor:1,isMobile:true,hasTouch:true});
+await p.goto(process.argv[2],{waitUntil:'load'}); await p.waitForFunction('window.GUNSHIP && window.GUNSHIP.api');
+await p.click('#btn-start'); await sleep(250); await p.click('#btn-launch');
+await p.waitForFunction("window.GUNSHIP.api.state().mode==='playing'");
+const t0=await p.evaluate(()=>window.GUNSHIP.api.state().missionTime); await sleep(4000);
+const t1=await p.evaluate(()=>window.GUNSHIP.api.state().missionTime);
+const ri=await p.evaluate(()=>JSON.stringify(window.GUNSHIP.api.renderInfo()));
+console.log(process.argv[2],'sim s per 4 wall s:',(t1-t0).toFixed(2), ri.slice(0,200));
+await b.close();

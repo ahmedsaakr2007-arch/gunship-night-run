@@ -25,19 +25,20 @@ const out = await p.evaluate(() => {
   return {
     mode: st.mode, kills: st.kills, prim: pr, total: pr.total, destroyEvents, dead,
     splashTargets: primaries.length + others.length,
+    total_targets: window.GUNSHIP.game.targets.length,
     primTargets: primaries.length,
     debriefPrim: document.getElementById('end-prim').textContent,
     debriefKills: document.getElementById('end-kills').textContent,
   };
 });
 const checks = [
-  ['splash-only clear destroyed every target', out.dead === out.splashTargets && out.splashTargets === 8],
-  ['eight real targetDestroyed events, no more', out.destroyEvents === 8],
+  ['splash-only clear destroyed every target', out.dead === out.splashTargets && out.splashTargets === out.total_targets],
+  ['one real targetDestroyed event per target, no more', out.destroyEvents === out.total_targets],
   ['mission completes from splash kills only', out.mode === 'complete'],
   ['primary counter matches the total', out.prim.destroyed === 5 && out.total === 5],
-  ['kills equal destroyed targets, not double counted', out.kills === out.dead && out.kills === 8],
+  ['kills equal destroyed targets, not double counted', out.kills === out.dead && out.kills === out.total_targets],
   ['debrief shows PRIMARY 5/5', out.debriefPrim === '5/5'],
-  ['debrief shows DESTROYED 8', out.debriefKills === '8'],
+  ['debrief shows DESTROYED = every target', out.debriefKills === String(out.total_targets)],
 ];
 console.log(JSON.stringify({ out, checks: checks.map(([n, ok]) => ({ n, ok })) }, null, 2));
 await b.close();

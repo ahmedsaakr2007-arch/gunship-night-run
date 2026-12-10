@@ -68,8 +68,9 @@
       </div>
       <div class="ammo">
         <div class="ammo-row"><em>30MM</em><span id="ammo-gun">1400</span></div>
-        <div class="ammo-row"><em>RKT</em><span id="ammo-rockets">14</span></div>
-        <div class="ammo-row"><em>MSL</em><span id="ammo-missiles">4</span></div>
+        <div class="ammo-row" data-w="rockets"><em>RKT</em><span id="ammo-rockets">14</span></div>
+        <div class="ammo-row" data-w="missiles"><em>MSL</em><span id="ammo-missiles">4</span></div>
+        <div class="ammo-row" data-w="aam"><em>AAM</em><span id="ammo-aam">4</span></div>
         <div class="ammo-row"><em>FLR</em><span id="ammo-flares">8</span></div>
       </div>
     </div>
@@ -94,9 +95,10 @@
 
     <div class="controls-right">
       <div class="btn-row">
-        <button class="ctl ctl-sm" data-action="flare">FLARE</button>
+        <button class="ctl ctl-sm" data-action="flares">FLARE</button>
         <button class="ctl ctl-sm" data-action="missiles">MSL</button>
         <button class="ctl ctl-sm" data-action="rockets">RKT</button>
+        <button class="ctl ctl-sm" data-action="aam">AAM</button>
       </div>
       <button class="ctl ctl-fire" data-action="fire"><span>GUN</span></button>
     </div>

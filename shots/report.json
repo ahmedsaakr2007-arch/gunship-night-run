@@ -3,13 +3,13 @@
     {
       "name": "renderer",
       "ok": true,
-      "ms": 708,
+      "ms": 929,
       "result": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
     },
     {
       "name": "canvas fills the viewport",
       "ok": true,
-      "ms": 3,
+      "ms": 2,
       "result": {
         "w": 390,
         "h": 844,
@@ -21,67 +21,67 @@
     {
       "name": "title shot",
       "ok": true,
-      "ms": 1660,
+      "ms": 2562,
       "result": "01-title.png"
     },
     {
       "name": "brief",
       "ok": true,
-      "ms": 2636,
+      "ms": 3653,
       "result": "02-brief.png"
     },
     {
       "name": "launch",
       "ok": true,
-      "ms": 673,
+      "ms": 494,
       "result": "playing"
     },
     {
       "name": "flight shot",
       "ok": true,
-      "ms": 1352,
+      "ms": 2701,
       "result": "03-flight.png"
     },
     {
       "name": "flies forward under its own power",
       "ok": true,
-      "ms": 2504,
+      "ms": 2408,
       "result": {
-        "moved": 19.5,
+        "moved": 10.4,
         "speed": 26,
         "alt": 95,
-        "simSeconds": 0.75
+        "simAdvanced": 0.05
       }
     },
     {
       "name": "yaw turns the aircraft",
       "ok": true,
-      "ms": 1806,
+      "ms": 2211,
       "result": {
-        "headingDelta": 150.7
+        "headingDelta": 164.8
       }
     },
     {
       "name": "climb raises altitude",
       "ok": true,
-      "ms": 1605,
+      "ms": 8133,
       "result": {
         "altFrom": 95,
-        "altTo": 103.9
+        "altTo": 124.6
       }
     },
     {
       "name": "soft lock on an AA site",
       "ok": true,
-      "ms": 132,
+      "ms": 1101,
       "result": "aaa"
     },
     {
       "name": "gun fire damages and kills the AA site",
       "ok": true,
-      "ms": 11699,
+      "ms": 6172,
       "result": {
-        "ammoUsed": 37,
+        "ammoUsed": 21,
         "kills": 1,
         "gunHeatPeak": 17.7,
         "aaa": [
@@ -105,19 +105,19 @@
     {
       "name": "kill shot",
       "ok": true,
-      "ms": 927,
+      "ms": 1426,
       "result": "05-kill.png"
     },
     {
       "name": "turn onto the armour and build a laser lock",
       "ok": true,
-      "ms": 4875,
+      "ms": 1284,
       "result": "apc"
     },
     {
       "name": "guided missile launches on a full lock",
       "ok": true,
-      "ms": 707,
+      "ms": 708,
       "result": {
         "missiles": "4 -> 3"
       }
@@ -125,7 +125,7 @@
     {
       "name": "missile hits armour",
       "ok": true,
-      "ms": 2689,
+      "ms": 6393,
       "result": {
         "kills": 2,
         "apc": [
@@ -133,14 +133,14 @@
             "type": "apc",
             "alive": false,
             "hp": -60,
-            "x": 117.1,
+            "x": 119.4,
             "z": -164
           },
           {
             "type": "apc",
             "alive": true,
             "hp": 160,
-            "x": -328.4,
+            "x": -299.4,
             "z": -148
           }
         ]
@@ -149,7 +149,7 @@
     {
       "name": "rocket salvo fires and lands",
       "ok": true,
-      "ms": 1873,
+      "ms": 2309,
       "result": {
         "rockets": "14 -> 12",
         "apc": [
@@ -157,14 +157,14 @@
             "type": "apc",
             "alive": false,
             "hp": -60,
-            "x": 117.1,
+            "x": 119.4,
             "z": -164
           },
           {
             "type": "apc",
             "alive": true,
             "hp": 160,
-            "x": -336.4,
+            "x": -304.4,
             "z": -148
           }
         ]
@@ -173,16 +173,16 @@
     {
       "name": "gunship orbit mode",
       "ok": true,
-      "ms": 2947,
+      "ms": 3444,
       "result": {
         "gunshipMode": true,
-        "altitude": 84.4
+        "altitude": 112.5
       }
     },
     {
       "name": "flares drop",
       "ok": true,
-      "ms": 405,
+      "ms": 406,
       "result": {
         "flares": "8 -> 7"
       }
@@ -190,7 +190,7 @@
     {
       "name": "thermal view toggles",
       "ok": true,
-      "ms": 1209,
+      "ms": 1685,
       "result": {
         "thermalOn": true
       }
@@ -198,7 +198,7 @@
     {
       "name": "pause and resume",
       "ok": true,
-      "ms": 1103,
+      "ms": 1303,
       "result": {
         "paused": "paused",
         "resumed": "playing"
@@ -206,40 +206,50 @@
     },
     {
       "name": "HUD numbers equal sim numbers",
-      "ok": false,
-      "ms": 604,
-      "error": "HUD mismatch {\"dom\":{\"kills\":\"2\",\"total\":\"5\",\"ammo\":\"1363\",\"rockets\":\"12\",\"missiles\":\"3\",\"flares\":\"7\",\"hull\":\"95%\",\"fuel\":\"95%\",\"alt\":\"74 m\",\"heat\":\"0%\"},\"checks\":{\"kills\":true,\"total\":true,\"ammo\":true,\"rockets\":true,\"missiles\":true,\"flares\":true,\"hull\":true,\"fuel\":true,\"alt\":false}}"
+      "ok": true,
+      "ms": 602,
+      "result": {
+        "kills": true,
+        "total": true,
+        "ammo": true,
+        "rockets": true,
+        "missiles": true,
+        "flares": true,
+        "hull": true,
+        "fuel": true,
+        "alt": true
+      }
     },
     {
       "name": "frame timing",
       "ok": true,
-      "ms": 5003,
+      "ms": 5005,
       "result": {
         "stats": {
-          "fps": 12,
-          "p50": 80,
-          "p95": 129,
-          "worst": 0,
+          "fps": 6,
+          "p50": 157,
+          "p95": 268,
+          "worst": 1,
           "samples": 240,
           "dpr": 0.55
         },
         "render": {
-          "calls": 46,
-          "triangles": 16538,
-          "programs": 15,
-          "textures": 6
+          "calls": 95,
+          "triangles": 27282,
+          "programs": 18,
+          "textures": 8
         }
       }
     },
     {
       "name": "debrief screen after mission end",
       "ok": true,
-      "ms": 2034,
+      "ms": 2956,
       "result": {
         "active": true,
-        "kills": "2/5",
-        "time": "0:20",
-        "acc": "28%",
+        "kills": "2",
+        "time": "0:12",
+        "acc": "35%",
         "points": "270",
         "stars": "★★★★"
       }
@@ -247,7 +257,7 @@
     {
       "name": "replay from debrief",
       "ok": true,
-      "ms": 138,
+      "ms": 384,
       "result": {
         "kills": 0,
         "hull": 100,
@@ -258,7 +268,7 @@
     {
       "name": "console clean",
       "ok": true,
-      "ms": 1,
+      "ms": 2,
       "result": "no errors, no warnings"
     }
   ],
