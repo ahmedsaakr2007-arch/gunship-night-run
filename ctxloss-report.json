@@ -1,0 +1,37 @@
+{
+  "loseRequest": "event pending",
+  "during": {
+    "contextLost": true,
+    "mode": "playing",
+    "kills": 0,
+    "hull": 100,
+    "fuel": 99.9,
+    "time": 0.43
+  },
+  "restored": "restore requested",
+  "after": {
+    "contextLost": false,
+    "restores": 1,
+    "mode": "playing",
+    "render": {
+      "calls": 147,
+      "triangles": 19696,
+      "programs": 15,
+      "textures": 6
+    }
+  },
+  "statePreserved": {
+    "mode": true,
+    "kills": true,
+    "hull": true,
+    "fuel": false,
+    "ammo": true,
+    "targetsAlive": true
+  },
+  "stillSimulating": {
+    "missionTimeBefore": 0.1,
+    "missionTimeAfterPlaying": 1,
+    "moved": 11.570972301410105
+  },
+  "errors": []
+}
