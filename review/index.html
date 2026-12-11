@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#05070c" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23070a10'/%3E%3Cpath d='M6 20h20l-4-6H10z' fill='%23ffb347'/%3E%3C/svg%3E" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>Rotor Sun</title>
+  <script type="module" crossorigin src="./assets/index-DXrjUhRQ.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BEi3vkIt.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="scene"></canvas>
+  <div id="vignette"></div>
+
+  <!-- ------------------------------------------------------------- HUD -->
+  <div id="hud" class="is-hidden">
+    <div class="hud-top">
+      <div class="mission-chip">
+        <span class="lbl">VILLAGE STRIKE</span>
+        <span id="hud-timer" class="val">0:00</span>
+      </div>
+      <div class="obj-chip">
+        <span id="hud-prim" class="val">0</span><span class="sep">/</span><span id="hud-total" class="val dim">5</span>
+        <span class="lbl">PRIMARY</span>
+      </div>
+      <div class="obj-chip obj-chip-destroyed">
+        <span id="hud-kills" class="val">0</span>
+        <span class="lbl">DESTROYED</span>
+      </div>
+    </div>
+
+    <div class="left-rail">
+    <div class="hud-left">
+      <div class="gauge">
+        <span class="lbl">HULL</span>
+        <div class="bar"><i id="bar-hull"></i></div>
+        <span id="hull-val" class="num">100%</span>
+      </div>
+      <div class="gauge">
+        <span class="lbl">FUEL</span>
+        <div class="bar bar-fuel"><i id="bar-fuel"></i></div>
+        <span id="fuel-val" class="num">100%</span>
+      </div>
+      <div class="readouts">
+        <div><span id="readout-alt">95 m</span><em>ALT</em></div>
+        <div><span id="readout-spd">94 km/h</span><em>SPD</em></div>
+        <div><span id="readout-hdg">180°</span><em>HDG</em></div>
+      </div>
+    </div>
+
+    <div class="controls-left">
+      <button class="ctl ctl-tiny" data-action="orbit">ORBIT</button>
+      <button class="ctl ctl-tiny" data-action="assist">ASSIST</button>
+      <button class="ctl ctl-tiny" data-action="thermal">THERM</button>
+      <button class="ctl ctl-tiny" data-action="pause">II</button>
+    </div>
+    </div>
+
+    <div class="hud-right">
+      <canvas id="minimap" width="132" height="132"></canvas>
+      <div class="gauge gauge-heat">
+        <span class="lbl">GUN HEAT</span>
+        <div class="bar bar-heat"><i id="bar-heat"></i></div>
+        <span id="heat-val" class="num">0%</span>
+      </div>
+      <div class="ammo">
+        <div class="ammo-row"><em>30MM</em><span id="ammo-gun">1400</span></div>
+        <div class="ammo-row" data-w="rockets"><em>RKT</em><span id="ammo-rockets">14</span></div>
+        <div class="ammo-row" data-w="missiles"><em>MSL</em><span id="ammo-missiles">4</span></div>
+        <div class="ammo-row" data-w="aam"><em>AAM</em><span id="ammo-aam">4</span></div>
+        <div class="ammo-row"><em>FLR</em><span id="ammo-flares">8</span></div>
+      </div>
+    </div>
+
+    <div class="bottom-stack">
+      <div id="objective-text" class="objective-line"></div>
+      <div id="mode-chip" class="mode-chip">FLIGHT ASSIST</div>
+    </div>
+    <div id="warnings" class="warnings"></div>
+
+    <div id="reticle" class="reticle">
+      <div id="lase-ring" class="lase-ring"></div>
+      <div class="ret-cross ret-t"></div>
+      <div class="ret-cross ret-b"></div>
+      <div class="ret-cross ret-l"></div>
+      <div class="ret-cross ret-r"></div>
+      <div class="ret-dot"></div>
+    </div>
+
+    <div id="stick-base" class="stick-base"><div class="stick-ring"></div></div>
+    <div id="stick-knob" class="stick-knob"></div>
+
+    <div class="controls-right">
+      <div class="btn-row">
+        <button class="ctl ctl-sm" data-action="flares">FLARE</button>
+        <button class="ctl ctl-sm" data-action="missiles">MSL</button>
+        <button class="ctl ctl-sm" data-action="rockets">RKT</button>
+        <button class="ctl ctl-sm" data-action="aam">AAM</button>
+      </div>
+      <button class="ctl ctl-fire" data-action="fire"><span>GUN</span></button>
+    </div>
+
+  </div>
+
+  <!-- ---------------------------------------------------------- SCREENS -->
+  <div id="screens">
+    <section id="screen-title" class="screen is-active">
+      <div class="title-wrap">
+        <div class="kicker">AMRS TECH · VERTICAL SLICE</div>
+        <h1>ROTOR<br /><span>SUN</span></h1>
+        <p class="lede">One night over a desert airbase. Three to five minutes a sortie.</p>
+        <button id="btn-start" class="cta">START SORTIE</button>
+        <button id="btn-how-to" class="cta ghost cta-sub">HOW TO FLY</button>
+        <div class="hint">
+          <div><b>Left thumb</b> fly · turn and climb</div>
+          <div><b>Right thumb</b> aim · weapons sit under it</div>
+          <div class="desk">Desktop: WASD / arrows, mouse to aim, space to fire, Q orbit, R rockets, E missiles, F flares</div>
+        </div>
+        <div class="fineprint">Procedural scene, procedural sound. No third-party assets.</div>
+      </div>
+    </section>
+
+    <section id="screen-brief" class="screen">
+      <div class="brief-wrap">
+        <div class="kicker">MISSION 01</div>
+        <h2>Port Strike</h2>
+        <p class="sub">Disable the supply line before it reaches the harbour.</p>
+        <ul id="brief-list"></ul>
+        <div class="brief-meta">
+          <div><em>TARGETS</em><span id="brief-targets">6</span></div>
+          <div><em>SORTIE LIMIT</em><span>5:00</span></div>
+          <div><em>AIRCRAFT</em><span>AH-9 NIGHTRUN</span></div>
+        </div>
+        <button id="btn-launch" class="cta">LAUNCH</button>
+      </div>
+    </section>
+
+    <section id="screen-pause" class="screen">
+      <div class="pause-wrap">
+        <h2>Paused</h2>
+        <button id="btn-resume" class="cta">RESUME</button>
+        <button id="btn-howto-pause" class="cta ghost">HOW TO FLY</button>
+        <button id="btn-restart-pause" class="cta ghost">RESTART SORTIE</button>
+        <button id="btn-quit" class="cta ghost">ABORT TO MENU</button>
+      </div>
+    </section>
+
+    <section id="screen-end" class="screen">
+      <div class="end-wrap">
+        <div id="end-kicker" class="kicker">MISSION COMPLETE</div>
+        <h2 id="end-title">Port Strike</h2>
+        <div id="end-stars" class="stars"></div>
+        <div class="end-stats">
+          <div><em>PRIMARY</em><span id="end-prim">0/0</span></div>
+          <div><em>DESTROYED</em><span id="end-kills">0</span></div>
+          <div><em>TIME</em><span id="end-time">0:00</span></div>
+          <div><em>ACCURACY</em><span id="end-acc">0%</span></div>
+          <div><em>HULL</em><span id="end-hull">0%</span></div>
+        </div>
+        <div id="end-points" class="points">0</div>
+        <div class="end-btns">
+          <button id="btn-again" class="cta">FLY AGAIN</button>
+          <button id="btn-menu" class="cta ghost">MENU</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+
+  <!-- ------------------------------------------------------- HOW TO FLY -->
+  <div id="controls-overlay" class="is-hidden" aria-hidden="true">
+    <div class="howto">
+      <div class="howto-head">
+        <span class="kicker">HOW TO FLY</span>
+        <h2>Two thumbs, four buttons</h2>
+        <div class="howto-tabs">
+          <button class="howto-tab is-on" data-scheme="touch">TOUCH</button>
+          <button class="howto-tab" data-scheme="keys">KEYBOARD</button>
+          <button class="howto-tab" data-scheme="pad">GAMEPAD</button>
+        </div>
+      </div>
+
+      <div class="howto-body" data-body="touch">
+        <div class="howto-pair">
+          <div class="howto-cell">
+            <div class="howto-stick"><i></i></div>
+            <div class="howto-cap"><b>LEFT THUMB</b><span>fly</span><em>push to move, twist to turn, up to climb</em></div>
+          </div>
+          <div class="howto-cell">
+            <div class="howto-aim"><i></i><u></u></div>
+            <div class="howto-cap"><b>RIGHT THUMB</b><span>aim</span><em>drag anywhere to point the gun</em></div>
+          </div>
+        </div>
+
+        <div class="howto-throttle">
+          <div class="howto-throttle-label"><b>THROTTLE</b><em>slide up for speed, down to hover</em></div>
+          <div class="howto-throttle-bar"><i></i></div>
+          <div class="howto-throttle-scale"><span>HOVER</span><span>44 km/h</span></div>
+        </div>
+
+        <div class="howto-row howto-weapons">
+          <div class="howto-chip"><b>GUN</b><em>hold to fire</em></div>
+          <div class="howto-chip"><b>RKT</b><em>rockets</em></div>
+          <div class="howto-chip"><b>MSL</b><em>guided missile</em></div>
+          <div class="howto-chip"><b>AAM</b><em>air to air</em></div>
+          <div class="howto-chip"><b>FLARE</b><em>missile decoy</em></div>
+        </div>
+
+        <div class="howto-row howto-modes">
+          <div class="howto-chip howto-chip-sm"><b>ORBIT</b><em>camera</em></div>
+          <div class="howto-chip howto-chip-sm"><b>ASSIST</b><em>auto level</em></div>
+          <div class="howto-chip howto-chip-sm"><b>THERM</b><em>heat vision</em></div>
+          <div class="howto-chip howto-chip-sm"><b>II</b><em>pause</em></div>
+        </div>
+      </div>
+
+      <div class="howto-body is-off" data-body="keys">
+        <div class="howto-list">
+          <div><b>W / S</b><span>throttle up and down</span></div>
+          <div><b>A / D</b><span>turn left and right</span></div>
+          <div><b>&uarr; / &darr;</b><span>climb and descend</span></div>
+          <div><b>MOUSE</b><span>aim the gun</span></div>
+          <div><b>SPACE</b><span>fire</span></div>
+          <div><b>1 2 3 4</b><span>pick a weapon</span></div>
+          <div><b>R / E / F</b><span>rockets, missiles, flares</span></div>
+          <div><b>Q</b><span>orbit camera</span></div>
+          <div><b>ESC</b><span>pause</span></div>
+        </div>
+      </div>
+
+      <div class="howto-body is-off" data-body="pad">
+        <div class="howto-list">
+          <div><b>LEFT STICK</b><span>turn, throttle, climb</span></div>
+          <div><b>RIGHT STICK</b><span>aim the gun</span></div>
+          <div><b>R2</b><span>fire</span></div>
+          <div><b>L1 / R1</b><span>cycle weapon</span></div>
+          <div><b>L2 / R2</b><span>flares and fire</span></div>
+          <div><b>CROSS</b><span>recentre the camera</span></div>
+          <div><b>OPTIONS</b><span>pause</span></div>
+        </div>
+      </div>
+
+      <div class="howto-foot">
+        <span class="howto-note">Guest play. No account needed to fly.</span>
+        <button id="btn-howto-close" class="cta">GOT IT</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="boot" class="boot"><div class="boot-inner">SPOOLING UP…</div></div>
+  <div id="fps" class="fps"></div>
+</div>
+</body>
+</html>
