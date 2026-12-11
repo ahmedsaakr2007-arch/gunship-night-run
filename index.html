@@ -7,9 +7,9 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23070a10'/%3E%3Cpath d='M6 20h20l-4-6H10z' fill='%23ffb347'/%3E%3C/svg%3E" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<title>Gunship Night Run</title>
-  <script type="module" crossorigin src="./assets/index-Bq_ucZmn.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-9YCK94Z8.css">
+<title>Rotor Sun</title>
+  <script type="module" crossorigin src="./assets/index-BomCv0_S.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BEi3vkIt.css">
 </head>
 <body>
 <div id="app">
@@ -20,7 +20,7 @@
   <div id="hud" class="is-hidden">
     <div class="hud-top">
       <div class="mission-chip">
-        <span class="lbl">PORT STRIKE</span>
+        <span class="lbl">VILLAGE STRIKE</span>
         <span id="hud-timer" class="val">0:00</span>
       </div>
       <div class="obj-chip">
@@ -111,9 +111,10 @@
     <section id="screen-title" class="screen is-active">
       <div class="title-wrap">
         <div class="kicker">AMRS TECH · VERTICAL SLICE</div>
-        <h1>GUNSHIP<br /><span>NIGHT RUN</span></h1>
-        <p class="lede">One night over a burning harbour. Three to five minutes a sortie.</p>
+        <h1>ROTOR<br /><span>SUN</span></h1>
+        <p class="lede">One night over a desert airbase. Three to five minutes a sortie.</p>
         <button id="btn-start" class="cta">START SORTIE</button>
+        <button id="btn-how-to" class="cta ghost cta-sub">HOW TO FLY</button>
         <div class="hint">
           <div><b>Left thumb</b> fly · turn and climb</div>
           <div><b>Right thumb</b> aim · weapons sit under it</div>
@@ -142,6 +143,7 @@
       <div class="pause-wrap">
         <h2>Paused</h2>
         <button id="btn-resume" class="cta">RESUME</button>
+        <button id="btn-howto-pause" class="cta ghost">HOW TO FLY</button>
         <button id="btn-restart-pause" class="cta ghost">RESTART SORTIE</button>
         <button id="btn-quit" class="cta ghost">ABORT TO MENU</button>
       </div>
@@ -166,6 +168,87 @@
         </div>
       </div>
     </section>
+  </div>
+
+
+  <!-- ------------------------------------------------------- HOW TO FLY -->
+  <div id="controls-overlay" class="is-hidden" aria-hidden="true">
+    <div class="howto">
+      <div class="howto-head">
+        <span class="kicker">HOW TO FLY</span>
+        <h2>Two thumbs, four buttons</h2>
+        <div class="howto-tabs">
+          <button class="howto-tab is-on" data-scheme="touch">TOUCH</button>
+          <button class="howto-tab" data-scheme="keys">KEYBOARD</button>
+          <button class="howto-tab" data-scheme="pad">GAMEPAD</button>
+        </div>
+      </div>
+
+      <div class="howto-body" data-body="touch">
+        <div class="howto-pair">
+          <div class="howto-cell">
+            <div class="howto-stick"><i></i></div>
+            <div class="howto-cap"><b>LEFT THUMB</b><span>fly</span><em>push to move, twist to turn, up to climb</em></div>
+          </div>
+          <div class="howto-cell">
+            <div class="howto-aim"><i></i><u></u></div>
+            <div class="howto-cap"><b>RIGHT THUMB</b><span>aim</span><em>drag anywhere to point the gun</em></div>
+          </div>
+        </div>
+
+        <div class="howto-throttle">
+          <div class="howto-throttle-label"><b>THROTTLE</b><em>slide up for speed, down to hover</em></div>
+          <div class="howto-throttle-bar"><i></i></div>
+          <div class="howto-throttle-scale"><span>HOVER</span><span>44 km/h</span></div>
+        </div>
+
+        <div class="howto-row howto-weapons">
+          <div class="howto-chip"><b>GUN</b><em>hold to fire</em></div>
+          <div class="howto-chip"><b>RKT</b><em>rockets</em></div>
+          <div class="howto-chip"><b>MSL</b><em>guided missile</em></div>
+          <div class="howto-chip"><b>AAM</b><em>air to air</em></div>
+          <div class="howto-chip"><b>FLARE</b><em>missile decoy</em></div>
+        </div>
+
+        <div class="howto-row howto-modes">
+          <div class="howto-chip howto-chip-sm"><b>ORBIT</b><em>camera</em></div>
+          <div class="howto-chip howto-chip-sm"><b>ASSIST</b><em>auto level</em></div>
+          <div class="howto-chip howto-chip-sm"><b>THERM</b><em>heat vision</em></div>
+          <div class="howto-chip howto-chip-sm"><b>II</b><em>pause</em></div>
+        </div>
+      </div>
+
+      <div class="howto-body is-off" data-body="keys">
+        <div class="howto-list">
+          <div><b>W / S</b><span>throttle up and down</span></div>
+          <div><b>A / D</b><span>turn left and right</span></div>
+          <div><b>&uarr; / &darr;</b><span>climb and descend</span></div>
+          <div><b>MOUSE</b><span>aim the gun</span></div>
+          <div><b>SPACE</b><span>fire</span></div>
+          <div><b>1 2 3 4</b><span>pick a weapon</span></div>
+          <div><b>R / E / F</b><span>rockets, missiles, flares</span></div>
+          <div><b>Q</b><span>orbit camera</span></div>
+          <div><b>ESC</b><span>pause</span></div>
+        </div>
+      </div>
+
+      <div class="howto-body is-off" data-body="pad">
+        <div class="howto-list">
+          <div><b>LEFT STICK</b><span>turn, throttle, climb</span></div>
+          <div><b>RIGHT STICK</b><span>aim the gun</span></div>
+          <div><b>R2</b><span>fire</span></div>
+          <div><b>L1 / R1</b><span>cycle weapon</span></div>
+          <div><b>L2 / R2</b><span>flares and fire</span></div>
+          <div><b>CROSS</b><span>recentre the camera</span></div>
+          <div><b>OPTIONS</b><span>pause</span></div>
+        </div>
+      </div>
+
+      <div class="howto-foot">
+        <span class="howto-note">Guest play. No account needed to fly.</span>
+        <button id="btn-howto-close" class="cta">GOT IT</button>
+      </div>
+    </div>
   </div>
 
   <div id="boot" class="boot"><div class="boot-inner">SPOOLING UP…</div></div>
