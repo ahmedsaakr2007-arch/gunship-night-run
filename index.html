@@ -8,8 +8,8 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <title>Rotor Sun</title>
-  <script type="module" crossorigin src="./assets/index-Du5aYNNy.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-BXN5BoCF.css">
+  <script type="module" crossorigin src="./assets/index-B9fbVEXi.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Dhj46zZp.css">
 </head>
 <body>
 <div id="app">
@@ -17,10 +17,23 @@
   <div id="vignette"></div>
 
   <!-- ------------------------------------------------------------- HUD -->
+  <div id="edit-bar" class="edit-bar is-off">
+    <span class="edit-hint">DRAG THE BUTTONS</span>
+    <div class="edit-actions">
+      <button id="btn-edit-reset" class="qpick">RESET</button>
+      <button id="btn-edit-save" class="qpick is-on">SAVE</button>
+    </div>
+  </div>
+
   <div id="hud" class="is-hidden">
+    <div id="round-clear" class="round-clear is-off">
+      <b id="round-clear-title">ROUND CLEAR</b>
+      <span id="round-clear-next">Next</span>
+    </div>
     <div class="hud-top">
       <div class="mission-chip">
-        <span class="lbl" id="hud-mission">MISSION</span>
+        <span class="lbl" id="hud-mission">ROUND 1</span>
+        <span id="hud-round" class="round-num">1/3</span>
         <span id="hud-timer" class="val">0:00</span>
       </div>
       <div class="obj-chip">
@@ -112,8 +125,12 @@
       <div class="title-wrap">
         <div class="kicker">AMRS TECH · VERTICAL SLICE</div>
         <h1>ROTOR<br /><span>SUN</span></h1>
-        <p class="lede">One night over a desert airbase. Three to five minutes a sortie.</p>
+        <p class="lede">One night over a desert airbase. Three rounds, one aircraft.</p>
         <button id="btn-start" class="cta">START SORTIE</button>
+        <div class="picker" id="airframe-picker" role="group" aria-label="Aircraft">
+          <button class="pick is-on" data-airframe="apache">APACHE</button>
+          <button class="pick" data-airframe="mint">ATTACK</button>
+        </div>
         <button id="btn-how-to" class="cta ghost cta-sub">HOW TO FLY</button>
         <div class="hint">
           <div><b>Left thumb</b> fly · turn and climb</div>
@@ -121,7 +138,7 @@
           <div class="desk">Desktop: WASD / arrows, mouse to aim, space to fire, Q orbit, R rockets, E missiles, F flares</div>
         </div>
         <div class="fineprint">Scene, effects and sound are procedural. The airframe is a licensed model.</div>
-        <div class="fineprint credits">Attack Chopper by Cheese Animal Productions, CC BY 4.0, via OpenGameArt. Textures CC0, ambientCG.</div>
+        <div class="fineprint credits">Attack Chopper by Cheese Animal Productions, CC BY 4.0, via OpenGameArt. Attack Helicopter via mint.gg, CC0. Textures CC0, ambientCG.</div>
       </div>
     </section>
 
@@ -147,6 +164,13 @@
         <button id="btn-howto-pause" class="cta ghost">HOW TO FLY</button>
         <button id="btn-restart-pause" class="cta ghost">RESTART SORTIE</button>
         <button id="btn-quit" class="cta ghost">ABORT TO MENU</button>
+        <button id="btn-edit-buttons" class="cta ghost">EDIT BUTTONS</button>
+        <div class="quality" id="quality-row" role="group" aria-label="Quality">
+          <button class="qpick" data-quality="auto">AUTO</button>
+          <button class="qpick" data-quality="low">LOW</button>
+          <button class="qpick" data-quality="high">HIGH</button>
+        </div>
+        <div class="quality-note" id="quality-note">Quality</div>
       </div>
     </section>
 
