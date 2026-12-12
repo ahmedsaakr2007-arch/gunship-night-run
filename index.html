@@ -8,8 +8,8 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <title>Rotor Sun</title>
-  <script type="module" crossorigin src="./assets/index-B9fbVEXi.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-Dhj46zZp.css">
+  <script type="module" crossorigin src="./assets/index-akQnEO9q.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Cw6AGHn1.css">
 </head>
 <body>
 <div id="app">
@@ -144,14 +144,14 @@
 
     <section id="screen-brief" class="screen">
       <div class="brief-wrap">
-        <div class="kicker">MISSION 01</div>
+        <div class="kicker" id="brief-kicker">MISSION 01</div>
         <h2 id="brief-title">Mission</h2>
         <p class="sub" id="brief-sub"></p>
         <ul id="brief-list"></ul>
         <div class="brief-meta">
           <div><em>TARGETS</em><span id="brief-targets">0</span></div>
-          <div><em>SORTIE LIMIT</em><span>5:00</span></div>
-          <div><em>AIRCRAFT</em><span>AH-9 NIGHTRUN</span></div>
+          <div><em>SORTIE LIMIT</em><span id="brief-limit">0:00</span></div>
+          <div><em>AIRCRAFT</em><span id="brief-aircraft">-</span></div>
         </div>
         <button id="btn-launch" class="cta">LAUNCH</button>
       </div>
