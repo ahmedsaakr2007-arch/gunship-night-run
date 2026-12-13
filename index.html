@@ -8,8 +8,8 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <title>Rotor Sun</title>
-  <script type="module" crossorigin src="./assets/index-C_9GanfU.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-IADacBz2.css">
+  <script type="module" crossorigin src="./assets/index-BkHk4Vuh.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Bo5gQws8.css">
 </head>
 <body>
 <div id="app">
@@ -296,6 +296,25 @@
         <span class="howto-note">Guest play. No account needed to fly.</span>
         <button id="btn-howto-close" class="cta">GOT IT</button>
       </div>
+    </div>
+  </div>
+
+  <!-- ---------------------------------------------------------- TUTORIAL
+       Five short steps over the live mission screen. Each step rings the real
+       control, measured from the DOM while it is up, so the ring follows the
+       cluster if the layout moves. It never blocks the game: skip and finish
+       both just hide it and the mission carries on underneath. -->
+  <div id="tutorial" class="is-hidden" aria-hidden="true">
+    <div class="tut-ring" id="tut-ring"></div>
+    <div class="tut-card" id="tut-card">
+      <div class="tut-top">
+        <span class="tut-step" id="tut-step">1 / 5</span>
+        <button id="btn-tut-skip" class="tut-skip" type="button">SKIP · تخطي</button>
+      </div>
+      <div class="tut-en" id="tut-en"></div>
+      <div class="tut-ar" id="tut-ar" dir="rtl" lang="ar"></div>
+      <div class="tut-clock" id="tut-clock"></div>
+      <button id="btn-tut-next" class="tut-next" type="button">NEXT · التالي</button>
     </div>
   </div>
 
