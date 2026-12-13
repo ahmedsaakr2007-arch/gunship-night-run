@@ -8,8 +8,8 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <title>Rotor Sun</title>
-  <script type="module" crossorigin src="./assets/index-C43qiBgL.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-Bo5gQws8.css">
+  <script type="module" crossorigin src="./assets/index-DWtqAy4N.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BNpNQGBM.css">
 </head>
 <body>
 <div id="app">
@@ -95,6 +95,7 @@
       <div id="mode-chip" class="mode-chip">FLIGHT ASSIST</div>
     </div>
     <div id="warnings" class="warnings"></div>
+    <div id="refusal" class="refusal" aria-live="polite"></div>
 
     <div id="reticle" class="reticle">
       <div id="lase-ring" class="lase-ring"></div>
@@ -133,6 +134,7 @@
         <button id="btn-hangar" class="cta ghost cta-sub">HANGAR</button>
         <button id="btn-armament" class="cta ghost cta-sub">ARMAMENT</button>
         <button id="btn-how-to" class="cta ghost cta-sub">HOW TO FLY</button>
+        <button id="btn-settings" class="cta ghost cta-sub">GRAPHICS</button>
         <div class="hint">
           <div class="desk">Desktop: WASD / arrows, mouse to aim, space to fire, Q orbit, R rockets, E missiles, F flares</div>
         </div>
@@ -186,13 +188,55 @@
         <button id="btn-quit" class="cta ghost">ABORT TO MENU</button>
         <button id="btn-armament-pause" class="cta ghost">ARMAMENT</button>
         <button id="btn-edit-buttons" class="cta ghost">MOVE CONTROLS</button>
-        <div class="quality" id="quality-row" role="group" aria-label="Quality">
-          <button class="qpick" data-quality="auto">AUTO</button>
-          <button class="qpick" data-quality="low">LOW</button>
-          <button class="qpick" data-quality="high">HIGH</button>
-        </div>
+        <button id="btn-settings-pause" class="cta ghost">GRAPHICS</button>
         <div class="quality-note" id="quality-note">Quality</div>
         <div class="pad-row" id="pad-row"><em>CONTROLLER</em><span id="pad-state">not connected</span></div>
+      </div>
+    </section>
+
+
+    <section id="screen-settings" class="screen">
+      <div class="settings-wrap">
+        <div class="kicker">GRAPHICS</div>
+        <h2>Settings</h2>
+
+        <div class="set-group">
+          <div class="set-label">PRESET</div>
+          <button class="set-row" data-preset="low"><b>LOW</b><span>Three quarters resolution, no shadows.</span></button>
+          <button class="set-row" data-preset="balanced"><b>BALANCED</b><span>Full resolution, shadows at 1024. The default on a mid-range phone.</span></button>
+          <button class="set-row" data-preset="high"><b>HIGH</b><span>Full resolution, shadows at 2048.</span></button>
+        </div>
+
+        <div class="set-group">
+          <div class="set-label">RESOLUTION</div>
+          <div class="set-btns" id="set-res">
+            <button data-res="1">100%</button>
+            <button data-res="0.75">75%</button>
+            <button data-res="0.5">50%</button>
+          </div>
+          <div class="set-note">Pixels the phone has to fill. The heaviest single cost in the game.</div>
+        </div>
+
+        <div class="set-group">
+          <div class="set-label">SHADOWS</div>
+          <div class="set-btns" id="set-shadow">
+            <button data-shadow="1">ON</button>
+            <button data-shadow="0">OFF</button>
+          </div>
+          <div class="set-note">The aircraft and the buildings cast a shadow on the ground.</div>
+        </div>
+
+        <div class="set-group">
+          <div class="set-label">SOUND</div>
+          <div class="set-btns" id="set-mute">
+            <button data-mute="0">ON</button>
+            <button data-mute="1">MUTED</button>
+          </div>
+          <div class="set-note">Mutes every sound and alarm. Remembered on this device.</div>
+        </div>
+
+        <div class="set-note set-device" id="set-device">Device</div>
+        <button id="btn-settings-close" class="cta">DONE</button>
       </div>
     </section>
 
@@ -273,8 +317,11 @@
           <div><b>&uarr; / &darr;</b><span>climb and descend</span></div>
           <div><b>MOUSE</b><span>aim the gun</span></div>
           <div><b>SPACE</b><span>fire</span></div>
-          <div><b>1 2 3 4</b><span>pick a weapon</span></div>
-          <div><b>R / E / F</b><span>rockets, missiles, flares</span></div>
+          <div><b>1 / 2 / 3</b><span>rockets, missiles, air to air</span></div>
+          <div><b>R / E / G</b><span>fire rockets, missiles, air to air</span></div>
+          <div><b>F</b><span>flares</span></div>
+          <div><b>T</b><span>thermal</span></div>
+          <div><b>H</b><span>auto level assist</span></div>
           <div><b>Q</b><span>orbit camera</span></div>
           <div><b>ESC</b><span>pause</span></div>
         </div>
