@@ -8,8 +8,8 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <title>Rotor Sun</title>
-  <script type="module" crossorigin src="./assets/index-akQnEO9q.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-Cw6AGHn1.css">
+  <script type="module" crossorigin src="./assets/index-Dh0cXAqV.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CMN_OORm.css">
 </head>
 <body>
 <div id="app">
@@ -87,6 +87,7 @@
         <div class="ammo-row" data-w="aam"><em>AAM</em><span id="ammo-aam">0</span></div>
         <div class="ammo-row"><em>FLR</em><span id="ammo-flares">0</span></div>
       </div>
+      <div class="wallet" id="hud-wallet"><em>$</em><span id="wallet-amount">0</span></div>
     </div>
 
     <div class="bottom-stack">
@@ -109,10 +110,10 @@
 
     <div class="controls-right">
       <div class="btn-row">
-        <button class="ctl ctl-sm" data-action="flares">FLARE</button>
-        <button class="ctl ctl-sm" data-action="missiles">MSL</button>
-        <button class="ctl ctl-sm" data-action="rockets">RKT</button>
-        <button class="ctl ctl-sm" data-action="aam">AAM</button>
+        <button class="ctl ctl-sm ctl-icon" data-action="flares" aria-label="Flares"><span class="wi"></span><b>FLR</b></button>
+        <button class="ctl ctl-sm ctl-icon" data-action="missiles" aria-label="Guided missiles"><span class="wi"></span><b>MSL</b></button>
+        <button class="ctl ctl-sm ctl-icon" data-action="rockets" aria-label="Rockets"><span class="wi"></span><b>RKT</b></button>
+        <button class="ctl ctl-sm ctl-icon" data-action="aam" aria-label="Air to air"><span class="wi"></span><b>AAM</b></button>
       </div>
       <button class="ctl ctl-fire" data-action="fire"><span>GUN</span></button>
     </div>
@@ -169,6 +170,7 @@
           <button class="qpick" data-quality="high">HIGH</button>
         </div>
         <div class="quality-note" id="quality-note">Quality</div>
+        <div class="pad-row" id="pad-row"><em>CONTROLLER</em><span id="pad-state">not connected</span></div>
       </div>
     </section>
 
@@ -183,6 +185,7 @@
           <div><em>TIME</em><span id="end-time">0:00</span></div>
           <div><em>ACCURACY</em><span id="end-acc">0%</span></div>
           <div><em>HULL</em><span id="end-hull">0%</span></div>
+          <div><em>EARNED</em><span id="end-money">$0</span></div>
         </div>
         <div id="end-points" class="points">0</div>
         <div class="end-btns">
@@ -226,11 +229,11 @@
         </div>
 
         <div class="howto-row howto-weapons">
-          <div class="howto-chip"><b>GUN</b><em>hold to fire</em></div>
-          <div class="howto-chip"><b>RKT</b><em>rockets</em></div>
-          <div class="howto-chip"><b>MSL</b><em>guided missile</em></div>
-          <div class="howto-chip"><b>AAM</b><em>air to air</em></div>
-          <div class="howto-chip"><b>FLARE</b><em>missile decoy</em></div>
+          <div class="howto-chip howto-chip-ico" data-weapon="gun"><span class="wi"></span><em>fire</em></div>
+          <div class="howto-chip howto-chip-ico" data-weapon="rockets"><span class="wi"></span><em>rockets</em></div>
+          <div class="howto-chip howto-chip-ico" data-weapon="missiles"><span class="wi"></span><em>guided</em></div>
+          <div class="howto-chip howto-chip-ico" data-weapon="aam"><span class="wi"></span><em>air to air</em></div>
+          <div class="howto-chip howto-chip-ico" data-weapon="flares"><span class="wi"></span><em>decoys</em></div>
         </div>
 
         <div class="howto-row howto-modes">
