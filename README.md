@@ -31,8 +31,8 @@ It is a static build, so serve the folder and open it:
 
     python3 -m http.server
 
-## Credits and licences
+## Credits
 
 Apache: "Attack Chopper" by Cheese Animal Productions, licensed CC BY 4.0, via OpenGameArt. Mi-24: "Mil Mi-24D" by mgg8 / KitBash SF Operations, dedicated to the public domain under CC0 1.0. Textures: ambientCG, CC0. Scene, effects, sound and interface: made for this project. Built with three.js.
 
-The code and the page are MIT, in [LICENSE](LICENSE). The models and the textures stay under their own licences, named above.
+The models and the textures stay under their own licences, named above.
