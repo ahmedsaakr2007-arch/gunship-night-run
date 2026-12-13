@@ -8,8 +8,8 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <title>Rotor Sun</title>
-  <script type="module" crossorigin src="./assets/index-LE5RzG4n.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-CMN_OORm.css">
+  <script type="module" crossorigin src="./assets/index-FO_S8aHM.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-ceHY4aUH.css">
 </head>
 <body>
 <div id="app">
@@ -108,14 +108,12 @@
     <div id="stick-base" class="stick-base"><div class="stick-ring"></div></div>
     <div id="stick-knob" class="stick-knob"></div>
 
-    <div class="controls-right">
-      <div class="btn-row">
-        <button class="ctl ctl-sm ctl-icon" data-action="flares" aria-label="Flares"><span class="wi"></span><b>FLR</b></button>
-        <button class="ctl ctl-sm ctl-icon" data-action="missiles" aria-label="Guided missiles"><span class="wi"></span><b>MSL</b></button>
-        <button class="ctl ctl-sm ctl-icon" data-action="rockets" aria-label="Rockets"><span class="wi"></span><b>RKT</b></button>
-        <button class="ctl ctl-sm ctl-icon" data-action="aam" aria-label="Air to air"><span class="wi"></span><b>AAM</b></button>
-      </div>
+    <div class="controls-right" id="weapon-cluster">
       <button class="ctl ctl-fire" data-action="fire"><span>GUN</span></button>
+      <button class="ctl ctl-sm ctl-icon wc wc-n" data-action="missiles" aria-label="Guided missiles"><span class="wi"></span><b>MSL</b></button>
+      <button class="ctl ctl-sm ctl-icon wc wc-e" data-action="rockets" aria-label="Rockets"><span class="wi"></span><b>RKT</b></button>
+      <button class="ctl ctl-sm ctl-icon wc wc-s" data-action="aam" aria-label="Air to air"><span class="wi"></span><b>AAM</b></button>
+      <button class="ctl ctl-sm ctl-icon wc wc-w" data-action="flares" aria-label="Flares"><span class="wi"></span><b>FLR</b></button>
     </div>
 
   </div>
@@ -132,6 +130,7 @@
           <button class="pick is-on" data-airframe="apache">APACHE</button>
           <button class="pick" data-airframe="mint">ATTACK</button>
         </div>
+        <button id="btn-armament" class="cta ghost cta-sub">ARMAMENT</button>
         <button id="btn-how-to" class="cta ghost cta-sub">HOW TO FLY</button>
         <div class="hint">
           <div class="desk">Desktop: WASD / arrows, mouse to aim, space to fire, Q orbit, R rockets, E missiles, F flares</div>
@@ -156,6 +155,16 @@
       </div>
     </section>
 
+    <section id="screen-shop" class="screen">
+      <div class="shop-wrap">
+        <div class="kicker">ARMAMENT</div>
+        <h2>Buy weapons</h2>
+        <div class="shop-wallet"><em>WALLET</em><span id="shop-wallet">$0</span></div>
+        <div id="shop-list" class="shop-list"></div>
+        <button id="btn-shop-close" class="cta">BACK</button>
+      </div>
+    </section>
+
     <section id="screen-pause" class="screen">
       <div class="pause-wrap">
         <h2>Paused</h2>
@@ -163,7 +172,8 @@
         <button id="btn-howto-pause" class="cta ghost">HOW TO FLY</button>
         <button id="btn-restart-pause" class="cta ghost">RESTART SORTIE</button>
         <button id="btn-quit" class="cta ghost">ABORT TO MENU</button>
-        <button id="btn-edit-buttons" class="cta ghost">EDIT BUTTONS</button>
+        <button id="btn-armament-pause" class="cta ghost">ARMAMENT</button>
+        <button id="btn-edit-buttons" class="cta ghost">MOVE CONTROLS</button>
         <div class="quality" id="quality-row" role="group" aria-label="Quality">
           <button class="qpick" data-quality="auto">AUTO</button>
           <button class="qpick" data-quality="low">LOW</button>
