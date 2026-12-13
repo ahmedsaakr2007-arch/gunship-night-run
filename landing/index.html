@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Rotor Sun — a browser gunship game</title>
+<meta name="description" content="Rotor Sun is a helicopter gunship game that runs in the browser: three rounds over a desert airbase, two aircraft, in-game currency only." />
+<style>
+  :root {
+    --ink: #05070c;
+    --sand: #d9c79b;
+    --amber: #ffb347;
+    --sky: #8fd8ff;
+    --line: rgba(160, 205, 235, 0.24);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(120% 80% at 50% 0%, #16202b 0%, var(--ink) 60%);
+    color: #eaf3fb;
+    font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 940px; margin: 0 auto; padding: 28px 20px 56px; }
+  header { display: flex; flex-direction: column; gap: 10px; }
+  .kicker { font-size: 11px; letter-spacing: 0.22em; color: var(--amber); text-transform: uppercase; }
+  h1 { margin: 0; font-size: clamp(38px, 9vw, 68px); line-height: 0.95; letter-spacing: -0.02em; }
+  h1 span { color: var(--amber); }
+  .lede { margin: 6px 0 0; max-width: 34em; color: rgba(214, 232, 245, 0.86); }
+  .play {
+    display: inline-flex; align-items: center; gap: 10px;
+    margin-top: 18px; padding: 15px 26px;
+    background: var(--amber); color: #14100a;
+    font-weight: 700; letter-spacing: 0.08em; text-decoration: none;
+    border-radius: 2px; font-size: 15px;
+  }
+  .play:hover { filter: brightness(1.06); }
+  .meta { margin-top: 8px; font-size: 12px; color: rgba(190, 214, 232, 0.6); }
+  section { margin-top: 44px; }
+  h2 { font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--amber); margin: 0 0 14px; }
+  .three { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  .card { border: 1px solid var(--line); padding: 16px; background: rgba(10, 16, 23, 0.7); }
+  .card b { display: block; font-size: 14px; margin-bottom: 4px; }
+  .card span { font-size: 13px; color: rgba(206, 226, 242, 0.78); }
+  .shots { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  figure { margin: 0; border: 1px solid var(--line); overflow: hidden; background: #0a1017; }
+  figure img { display: block; width: 100%; height: auto; }
+  figcaption { font-size: 11px; letter-spacing: 0.08em; color: rgba(190, 214, 232, 0.62); padding: 8px 10px; }
+  .keys { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  td { padding: 6px 0; border-bottom: 1px solid rgba(160, 205, 235, 0.12); vertical-align: top; }
+  td:first-child { width: 44%; color: var(--sky); font-variant-numeric: tabular-nums; }
+  .credits { font-size: 12.5px; color: rgba(200, 222, 240, 0.72); }
+  .credits p { margin: 0 0 8px; }
+  a { color: var(--sky); }
+  footer { margin-top: 48px; font-size: 12px; color: rgba(180, 205, 225, 0.55); border-top: 1px solid var(--line); padding-top: 16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">AMRS Tech · vertical slice</div>
+    <h1>ROTOR<br /><span>SUN</span></h1>
+    <p class="lede">A helicopter gunship game that runs in the browser. Three rounds over a desert airbase, flown from the pad, with real damage on what you hit.</p>
+    <a class="play" href="https://ahmedsaakr2007-arch.github.io/gunship-night-run/">PLAY ROTOR SUN →</a>
+    <div class="meta">No install, no account. Phone, tablet or desktop; portrait or landscape.</div>
+  </header>
+
+  <section>
+    <h2>What it is</h2>
+    <div class="three">
+      <div class="card"><b>Three rounds, one base</b><span>Clear the air defences, then the armour, then the installation, against a three-minute clock per round.</span></div>
+      <div class="card"><b>Two aircraft</b><span>An Apache and a Mi-24 Hind, each with its own speed, turn rate and hull. Both are real, licensed models.</span></div>
+      <div class="card"><b>In-game money only</b><span>Rounds pay out, the shop spends it on real upgrades, and nothing here takes a card.</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Frames from the game</h2>
+    <div class="shots">
+      <figure><img src="img/hangar.jpg" alt="The hangar screen with the Apache and the Mi-24 Hind" /><figcaption>HANGAR — spin either aircraft, buy the second one with in-game money</figcaption></figure>
+      <figure><img src="img/flight.jpg" alt="The Mi-24 flying over the desert base" /><figcaption>IN FLIGHT — Mi-24 over the pad, level 1 of 3</figcaption></figure>
+      <figure><img src="img/tutorial.jpg" alt="The first-run tutorial highlighting the flight stick" /><figcaption>FIRST RUN — a five-step tutorial over the live mission, English and Arabic</figcaption></figure>
+      <figure><img src="img/base.jpg" alt="The enemy installation from 250 metres" /><figcaption>THE TARGET — the installation, with fuel tanks and revetments</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>Controls</h2>
+    <div class="keys">
+      <div class="card">
+        <b>Touch</b>
+        <table>
+          <tr><td>Left circle</td><td>fly: push, twist, climb</td></tr>
+          <tr><td>Drag anywhere else</td><td>swing the camera, not the aircraft</td></tr>
+          <tr><td>Right cluster</td><td>GUN, RKT, MSL, AAM, FLR — separate buttons</td></tr>
+          <tr><td>ORBIT / ASSIST / THERM</td><td>camera mode, auto level, thermal view</td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <b>Keyboard and mouse</b>
+        <table>
+          <tr><td>W / S · A / D</td><td>throttle · turn</td></tr>
+          <tr><td>↑ / ↓ · mouse</td><td>climb and descend · aim</td></tr>
+          <tr><td>Space</td><td>fire</td></tr>
+          <tr><td>1 / 2 / 3</td><td>rockets, missiles, air to air</td></tr>
+          <tr><td>R / E / G · F</td><td>fire those three · flares</td></tr>
+          <tr><td>T · H · Q · ESC</td><td>thermal · assist · orbit · pause</td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Credits</h2>
+    <div class="credits">
+      <p><b>Apache:</b> Attack Chopper by Cheese Animal Productions, licensed CC BY 4.0, via OpenGameArt.</p>
+      <p><b>Mi-24 Hind:</b> Mil Mi-24D by mgg8 / KitBash SF Operations, dedicated to the public domain under CC0 1.0.</p>
+      <p><b>Textures:</b> ambientCG, CC0. <b>Scene, effects, sound and interface:</b> made for this project, procedurally.</p>
+      <p>The aircraft models are third-party work used under their licences; everything else here was built for Rotor Sun.</p>
+    </div>
+  </section>
+
+  <footer>
+    Built with three.js. <a href="https://github.com/ahmedsaakr2007-arch/gunship-night-run">Source on GitHub</a>.
+  </footer>
+</div>
+</body>
+</html>
