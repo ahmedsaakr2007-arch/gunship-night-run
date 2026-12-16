@@ -95,6 +95,56 @@
     }
   }
 
+
+/* Context loss. A phone backgrounds the tab, or the driver resets the GPU, and
+ * WebGL hands back a dead context. The engine notices (it sets contextLost and
+ * stops drawing) but the player was never told anything: the mission just
+ * vanished into the menu with a black backdrop, and only a reload fixed it.
+ * This puts a plain card over the game when the context goes, hides it again if
+ * the browser manages to restore the context, and reloads on a tap. */
+function wireContextLoss() {
+  const canvas = document.getElementById('scene');
+  if (!canvas || canvas.__nightCtxWired) return;
+  canvas.__nightCtxWired = true;
+
+  let card = null;
+  const showCard = () => {
+    if (card) return;
+    card = document.createElement('div');
+    card.id = 'ctx-reset';
+    card.setAttribute('role', 'alertdialog');
+    card.setAttribute('aria-label', 'Graphics reset');
+    card.style.cssText =
+      'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;' +
+      'justify-content:center;background:#05070cf2;font-family:inherit;';
+    card.innerHTML =
+      '<div style="max-width:20em;padding:1.6em 1.4em;text-align:center;' +
+      'border:1px solid rgba(170,210,240,.5);background:#080d14;">' +
+      '<div style="letter-spacing:.22em;font-size:.72em;color:#9fb6c9;">GRAPHICS RESET</div>' +
+      '<p style="margin:.9em 0 1.1em;font-size:1rem;line-height:1.45;color:#eef7ff;">' +
+      'The phone released the 3D view. Nothing is lost, but the scene has to reload.</p>' +
+      '<p dir="rtl" lang="ar" style="margin:0 0 1.2em;font-size:.95rem;line-height:1.5;color:#cfe2f0;">' +
+      'الهاتف أوقف الرسم ثلاثي الأبعاد. أعد التحميل وتكمل من أول المهمة.</p>' +
+      '<button id="ctx-reset-btn" type="button" style="width:100%;padding:.85em 1em;' +
+      'font:inherit;letter-spacing:.16em;font-size:.95em;color:#08111a;background:#ffb347;' +
+      'border:0;border-radius:2px;cursor:pointer;">RELOAD · إعادة التحميل</button>' +
+      '</div>';
+    document.body.appendChild(card);
+    const btn = card.querySelector('#ctx-reset-btn');
+    btn.addEventListener('click', () => window.location.reload());
+    btn.focus();
+  };
+
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    showCard();
+  }, false);
+  canvas.addEventListener('webglcontextrestored', () => {
+    if (card) { card.remove(); card = null; }
+  }, false);
+}
+
+  wireContextLoss();
   setInterval(patch, 400);
   window.addEventListener('load', patch);
 })();
