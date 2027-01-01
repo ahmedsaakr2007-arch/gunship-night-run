@@ -1,0 +1,236 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>gunship pad scene</title>
+<style>
+ html,body{margin:0;height:100%;overflow:hidden;background:#0b0a09;touch-action:none}
+ canvas{display:block}
+ #hud{position:fixed;left:12px;top:10px;font:12px/1.5 ui-monospace,monospace;color:#f0e6d2;text-shadow:0 1px 3px #000;opacity:.85;pointer-events:none}
+ #go{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);font:14px ui-monospace,monospace;color:#f6ecd8;background:#00000099;border:1px solid #ffffff44;border-radius:12px;padding:12px 22px}
+ #cred{position:fixed;right:10px;bottom:8px;max-width:48%;font:10px/1.35 ui-monospace,monospace;color:#e8dcc8;text-shadow:0 1px 2px #000;opacity:.7;text-align:right}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
+</head><body>
+<div id="hud"></div><div id="go">tap to spin up</div>
+<div id="cred">"Hind Attack Helicopter" by Ashley Aslett &middot; CC BY 4.0</div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+const r = new THREE.WebGLRenderer({ antialias: true });
+r.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+r.setSize(innerWidth, innerHeight);
+r.outputColorSpace = THREE.SRGBColorSpace;
+r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.0;
+r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
+document.body.appendChild(r.domElement);
+
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 4000);
+cam.position.set(-16.5, 2.9, 18.5);
+const controls = new OrbitControls(cam, r.domElement);
+controls.target.set(0, 3.0, 0); controls.enableDamping = true; controls.dampingFactor = 0.07;
+controls.minDistance = 10; controls.maxDistance = 60; controls.maxPolarAngle = Math.PI * 0.49; controls.update();
+
+// portrait phones need a wider, further camera or the aircraft overflows the frame
+let userMoved = false;
+function fitCam() {
+  const a = innerWidth / innerHeight;
+  const k = a >= 1.25 ? 1 : (a >= 1 ? 1.12 : 1.95);
+  cam.position.set(-16.5 * k, 2.9 * k + (a < 1 ? 1.4 : 0), 18.5 * k);
+  cam.fov = a < 1 ? 46 : 42;
+  cam.updateProjectionMatrix();
+  controls.target.set(0, a < 1 ? 3.6 : 3.0, 0);
+  controls.update();
+}
+fitCam();
+controls.addEventListener('start', () => { userMoved = true; });
+
+const pm = new THREE.PMREMGenerator(r); pm.compileEquirectangularShader();
+new RGBELoader().load('assets/aarfontein_sunrise.hdr', h => {
+  h.mapping = THREE.EquirectangularReflectionMapping;
+  scene.background = h; scene.environment = pm.fromEquirectangular(h).texture; scene.environmentIntensity = 0.62;
+});
+
+const tl = new THREE.TextureLoader();
+function tex(f, rep) { const t = tl.load('assets/ground/' + f); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.colorSpace = THREE.SRGBColorSpace; return t; }
+function texLin(f, rep) { const t = tl.load('assets/ground/' + f); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); return t; }
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(520, 520), new THREE.MeshStandardMaterial({
+  map: tex('Ground054_s.jpg', 26), normalMap: texLin('s_NormalGL.jpg', 26),
+  normalScale: new THREE.Vector2(0.45, 0.45), roughness: 1, metalness: 0, color: 0xd8c8ad }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+
+// distant dunes so the horizon is a ridge, not the edge of a plane
+const duneGeo = new THREE.PlaneGeometry(2400, 2400, 64, 64);
+const dp = duneGeo.attributes.position;
+for (let i = 0; i < dp.count; i++) {
+  const x = dp.getX(i), y = dp.getY(i), rr = Math.hypot(x, y);
+  const edge = THREE.MathUtils.smoothstep(rr, 90, 480);
+  const h = Math.sin(x * 0.006) * Math.cos(y * 0.005) * 11 + Math.sin(x * 0.017 + 1.3) * Math.cos(y * 0.013) * 4.2 + Math.sin(x*0.041+2.1)*Math.cos(y*0.037)*1.1;
+  dp.setZ(i, h * edge + edge * 7);
+}
+duneGeo.computeVertexNormals();
+const dunes = new THREE.Mesh(duneGeo, new THREE.MeshStandardMaterial({
+  map: tex('Ground068_s.jpg', 110), normalMap: texLin('s_NormalGL.jpg', 110),
+  normalScale: new THREE.Vector2(0.7, 0.7), roughness: 1, color: 0xd9c9ae }));
+dunes.rotation.x = -Math.PI / 2; dunes.position.y = -0.12; dunes.receiveShadow = true; scene.add(dunes);
+
+// haze so the dune ridge melts into the sky instead of ending in a hard line
+scene.fog = new THREE.Fog(0xd9c3a2, 140, 1500);
+
+const pad = new THREE.Mesh(new THREE.CylinderGeometry(11, 11.2, 0.35, 72), new THREE.MeshStandardMaterial({ color: 0xa89f90, roughness: 0.92 }));
+pad.position.y = 0.16; pad.receiveShadow = true; scene.add(pad);
+const ring = new THREE.Mesh(new THREE.RingGeometry(8.3, 8.85, 96), new THREE.MeshStandardMaterial({ color: 0xdcd6c8, roughness: 0.9 }));
+ring.rotation.x = -Math.PI / 2; ring.position.y = 0.35; ring.receiveShadow = true; scene.add(ring);
+
+const SUNPOS = new THREE.Vector3(34, 26, -46);
+const sun = new THREE.DirectionalLight(0xffc79a, 4.4); sun.position.copy(SUNPOS); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+const sc = sun.shadow.camera; sc.left = -60; sc.right = 60; sc.top = 60; sc.bottom = -60; sc.near = 1; sc.far = 300;
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xbcd2e8, 0x8a6a48, 1.05));
+const key = new THREE.DirectionalLight(0xdfe8ff, 1.35); key.position.set(-30, 22, 34); scene.add(key);
+
+// sun glow
+const sc2 = document.createElement('canvas'); sc2.width = sc2.height = 256;
+const sg = sc2.getContext('2d'); const srg = sg.createRadialGradient(128,128,0,128,128,128);
+srg.addColorStop(0,'rgba(255,240,220,1)'); srg.addColorStop(0.12,'rgba(255,214,160,0.8)');
+srg.addColorStop(0.4,'rgba(255,178,110,0.2)'); srg.addColorStop(1,'rgba(255,170,100,0)');
+sg.fillStyle = srg; sg.fillRect(0,0,256,256);
+const st = new THREE.CanvasTexture(sc2); st.colorSpace = THREE.SRGBColorSpace;
+const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: st, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false }));
+sp.position.copy(SUNPOS.clone().normalize().multiplyScalar(600)); sp.scale.set(95, 95, 1); scene.add(sp);
+
+// dust
+const N = 520, dg = new THREE.BufferGeometry(), dpos = new Float32Array(N * 3), seed = new Float32Array(N);
+for (let i = 0; i < N; i++) { const a = Math.random() * Math.PI * 2, rad = 5 + Math.random() * 9;
+  dpos[i*3] = Math.cos(a) * rad; dpos[i*3+1] = Math.random() * 1.2; dpos[i*3+2] = Math.sin(a) * rad; seed[i] = Math.random(); }
+dg.setAttribute('position', new THREE.BufferAttribute(dpos, 3));
+const dc = document.createElement('canvas'); dc.width = dc.height = 64;
+const dg2 = dc.getContext('2d'); const drg = dg2.createRadialGradient(32,32,0,32,32,32);
+drg.addColorStop(0,'rgba(232,212,182,0.75)'); drg.addColorStop(1,'rgba(228,206,176,0)');
+dg2.fillStyle = drg; dg2.fillRect(0,0,64,64);
+const dt = new THREE.CanvasTexture(dc); dt.colorSpace = THREE.SRGBColorSpace;
+const dust = new THREE.Points(dg, new THREE.PointsMaterial({ size: 1.5, map: dt, transparent: true, depthWrite: false, opacity: 0.0, color: 0xc9b08c }));
+scene.add(dust);
+
+// soft contact shadow under the aircraft (the sun shadow runs out of frame once it climbs)
+const bc = document.createElement('canvas'); bc.width = bc.height = 128;
+const bx = bc.getContext('2d'); const brg = bx.createRadialGradient(64, 64, 4, 64, 64, 64);
+brg.addColorStop(0, 'rgba(0,0,0,0.6)'); brg.addColorStop(0.5, 'rgba(0,0,0,0.3)'); brg.addColorStop(1, 'rgba(0,0,0,0)');
+bx.fillStyle = brg; bx.fillRect(0, 0, 128, 128);
+const blobTex = new THREE.CanvasTexture(bc);
+const blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false, opacity: 0 }));
+blob.rotation.x = -Math.PI / 2; blob.position.y = 0.37; blob.renderOrder = 2; scene.add(blob);
+
+let rotorPivot = null, tailPivot = null, spinning = false, speed = 0, craft = null, baseY = 0, lift = 0, rig = null, travel = 0, drift = 0;
+const mergedParts = [];
+const hud = document.getElementById('hud');
+const go = document.getElementById('go');
+
+new GLTFLoader().load('assets/hind_cc/scene_2k.gltf', g => {
+  const m = g.scene;
+  const b = new THREE.Box3().setFromObject(m); const sz = new THREE.Vector3(); b.getSize(sz);
+  m.scale.setScalar(17.5 / Math.max(sz.x, sz.z));
+  const b2 = new THREE.Box3().setFromObject(m); const c = new THREE.Vector3(); b2.getCenter(c);
+  m.position.x -= c.x; m.position.z -= c.z; m.position.y -= b2.min.y; m.position.y += Number(new URLSearchParams(location.search).get('lift') || -0.55);
+  scene.add(m);
+  craft = m; baseY = m.position.y;
+  m.updateMatrixWorld(true);
+
+  m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+
+  const blades = [], tailBlades = [];
+  m.traverse(o => { if (!o.isMesh) return; const n = o.name || '';
+    if (/^rotorblades_low/i.test(n)) blades.push(o);
+    else if (/^tailrotorblades_low/i.test(n)) tailBlades.push(o); });
+
+  // merge everything except the rotor blades, per material
+  try {
+    m.updateMatrixWorld(true);
+    const keep = new Set([...blades, ...tailBlades]);
+    const groups = new Map();
+    m.traverse(o => { if (!o.isMesh || keep.has(o)) return; const k = (o.material && o.material.uuid) || 'x';
+      if (!groups.has(k)) groups.set(k, []); groups.get(k).push(o); });
+    const made = []; const gone = [];
+    for (const [, arr] of groups) {
+      if (arr.length < 2) continue;
+      const geos = [];
+      for (const o of arr) { const gg = o.geometry.clone(); gg.applyMatrix4(o.matrixWorld); geos.push(gg); }
+      const mergedGeo = mergeGeometries(geos, false);
+      if (!mergedGeo) continue;
+      const mesh = new THREE.Mesh(mergedGeo, arr[0].material);
+      mesh.castShadow = true; mesh.receiveShadow = true; made.push(mesh);
+      arr.forEach(o => gone.push(o));
+    }
+    gone.forEach(o => o.parent && o.parent.remove(o));
+    made.forEach(mm => { scene.add(mm); mergedParts.push(mm); });
+    console.log('MERGED ' + gone.length + ' -> ' + made.length);
+  } catch (e) { console.log('MERGE_FAIL ' + e.message); }
+  if (blades.length) {
+    let ySum = 0; blades.forEach(o => { ySum += o.getWorldPosition(new THREE.Vector3()).y; });
+    rotorPivot = new THREE.Object3D(); rotorPivot.position.set(0, ySum / blades.length, 0); scene.add(rotorPivot);
+    blades.forEach(o => rotorPivot.attach(o));
+  }
+  if (tailBlades.length) {
+    const wp = tailBlades[0].getWorldPosition(new THREE.Vector3());
+    tailPivot = new THREE.Object3D(); tailPivot.position.copy(wp); scene.add(tailPivot);
+    tailBlades.forEach(o => tailPivot.attach(o));
+  }
+  rig = new THREE.Group(); scene.add(rig);
+
+  mergedParts.forEach(mm => rig.attach(mm));
+  if (craft) rig.attach(craft);
+  if (rotorPivot) rig.attach(rotorPivot);
+  if (tailPivot) rig.attach(tailPivot);
+
+  const QP = new URLSearchParams(location.search);
+  if (QP.get('clean') === '1') { document.getElementById('go').style.display = 'none'; document.getElementById('cred').style.display = 'none'; document.getElementById('hud').style.display = 'none'; }
+  else if (QP.get('shot') !== '1') hud.textContent = 'drag to orbit \u00b7 tap to spin the rotor';
+  window.__ready = true;
+  console.log('READY blades=' + blades.length + ' tail=' + tailBlades.length);
+});
+
+go.addEventListener('click', () => { spinning = !spinning; go.textContent = spinning ? 'shutting down' : 'tap to take off'; });
+if (new URLSearchParams(location.search).get('auto') === '1') { spinning = true; go.textContent = 'shutting down'; }
+
+const clock = new THREE.Clock();
+function loop() {
+  requestAnimationFrame(loop);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  speed += ((spinning ? 1 : 0) - speed) * Math.min(1, dt * 1.1);
+  if (rotorPivot) rotorPivot.rotation.y += dt * 24 * speed;
+  if (tailPivot) tailPivot.rotation.z -= dt * 52 * speed;
+  // take-off: only once the rotor is up to speed does the aircraft leave the pad
+  const wantLift = (spinning && speed > 0.88) ? 1 : 0;
+  lift += (wantLift - lift) * Math.min(1, dt * (wantLift ? 0.75 : 0.9));
+  // once it is up, it climbs away from the pad instead of hovering on the spot
+  const wantDrift = (spinning && lift > 0.45) ? 8.0 : 0;
+  drift += (wantDrift - drift) * Math.min(1, dt * 0.9);
+  travel += dt * drift;
+  if (!spinning) travel += (0 - travel) * Math.min(1, dt * 0.55);
+  if (rig) {
+    rig.position.y = lift * 7.2 + Math.sin(clock.elapsedTime * 1.3) * 0.1 * lift;
+    rig.position.z = -travel;
+    rig.rotation.z = Math.sin(clock.elapsedTime * 0.9) * 0.012 * lift;
+    rig.rotation.x = -0.05 * lift;
+    controls.target.set(0, 3.0 + lift * 3.4, -travel);
+    const h = rig.position.y;
+    const bs = 11 + h * 0.5;
+    blob.scale.set(bs * 1.25, bs, 1);
+    blob.position.set(rig.position.x, 0.37, rig.position.z);
+    blob.material.opacity = Math.min(0.34, 0.05 + h * 0.04) * Math.max(lift, 0.001);
+  }
+  const p = dg.attributes.position;
+  for (let i = 0; i < N; i++) { let y = p.getY(i) + dt * (0.3 + seed[i] * 0.8) * (0.2 + speed); if (y > 1.9) y = 0.02; p.setY(i, y); }
+  p.needsUpdate = true;
+  dust.material.opacity = speed * 0.62 * (1 - lift * 0.45);
+  controls.update();
+  r.render(scene, cam);
+}
+loop();
+window.__state = () => ({ blob: +blob.material.opacity.toFixed(2), bx: +blob.position.x.toFixed(1), bz: +blob.position.z.toFixed(1), speed: +speed.toFixed(2), lift: +lift.toFixed(2), travel: +travel.toFixed(1), y: rig ? +rig.position.y.toFixed(2) : null });
+window.__info = () => ({ calls: r.info.render.calls, tris: r.info.render.triangles, blades: rotorPivot ? rotorPivot.children.length : 0 });
+addEventListener('resize', () => { cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); r.setSize(innerWidth, innerHeight); if (!userMoved) fitCam(); });
+</script></body></html>
