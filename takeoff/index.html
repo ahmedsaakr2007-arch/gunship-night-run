@@ -271,9 +271,10 @@ function loop() {
   dust.material.opacity = speed * 0.62 * (1 - lift * 0.45);
   if (ORBIT) {
     const t = clock.elapsedTime * 0.11;
-    const rad = 27;
-    cam.position.set(Math.sin(t) * rad, 4.6, Math.cos(t) * rad);
-    cam.lookAt(0, 3.2 + lift * 3.0, -travel * 0.6);
+    const hHalf = Math.atan(Math.tan(cam.fov * Math.PI / 360) * cam.aspect);
+    const rad = Math.max(30, 11.5 / Math.tan(hHalf));
+    cam.position.set(Math.sin(t) * rad, rad * 0.19, Math.cos(t) * rad);
+    cam.lookAt(0, 2.4 + lift * 4.8, -travel * 0.85);
   } else {
     controls.update();
   }
