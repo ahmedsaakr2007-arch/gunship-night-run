@@ -1,7 +1,8 @@
-<!doctype html><html><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>gunship pad scene</title>
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Gunship takeoff</title>
 <style>
- html,body{margin:0;height:100%;overflow:hidden;background:#0b0a09;touch-action:none}
+ html,body{margin:0;height:100%;overflow:hidden;background:#cfc0a8;touch-action:none}
+ #load{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font:13px ui-monospace,monospace;color:#3a3226;opacity:.75}
  canvas{display:block}
  #hud{position:fixed;left:12px;top:10px;font:12px/1.5 ui-monospace,monospace;color:#f0e6d2;text-shadow:0 1px 3px #000;opacity:.85;pointer-events:none}
  #go{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);font:14px ui-monospace,monospace;color:#f6ecd8;background:#00000099;border:1px solid #ffffff44;border-radius:12px;padding:12px 22px}
@@ -9,7 +10,7 @@
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
 </head><body>
-<div id="hud"></div><div id="go">tap to spin up</div>
+<div id="load">loading…</div><div id="hud"></div><div id="go">tap to spin up</div>
 <div id="cred">"Hind Attack Helicopter" by Ashley Aslett &middot; CC BY 4.0</div>
 <script type="module">
 import * as THREE from 'three';
@@ -188,6 +189,7 @@ new GLTFLoader().load('assets/hind_cc/scene_2k.gltf', g => {
   const QP = new URLSearchParams(location.search);
   if (QP.get('clean') === '1') { document.getElementById('go').style.display = 'none'; document.getElementById('cred').style.display = 'none'; document.getElementById('hud').style.display = 'none'; }
   else if (QP.get('shot') !== '1') hud.textContent = 'drag to orbit \u00b7 tap to spin the rotor';
+  const ld = document.getElementById('load'); if (ld) ld.remove();
   window.__ready = true;
   console.log('READY blades=' + blades.length + ' tail=' + tailBlades.length);
 });
