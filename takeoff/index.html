@@ -230,8 +230,8 @@ new GLTFLoader().load('assets/hind_cc/scene_2k.gltf', g => {
   console.log('READY blades=' + blades.length + ' tail=' + tailBlades.length);
 });
 
-go.addEventListener('click', () => { spinning = !spinning; go.textContent = spinning ? 'shutting down' : 'tap to take off'; });
-if (new URLSearchParams(location.search).get('auto') === '1') { spinning = true; go.textContent = 'shutting down'; }
+go.addEventListener('click', () => { spinning = !spinning; go.textContent = spinning ? 'tap to shut down' : 'tap to take off'; });
+if (new URLSearchParams(location.search).get('auto') === '1') { spinning = true; go.textContent = 'tap to shut down'; }
 
 const ORBIT = new URLSearchParams(location.search).get('orbit') === '1';
 if (ORBIT) controls.enabled = false;
@@ -242,7 +242,7 @@ function loop() {
   speed += ((spinning ? 1 : 0) - speed) * Math.min(1, dt * 1.1);
   if (rotorPivot) rotorPivot.rotation.y += dt * 24 * speed;
   const blurAmt = Math.max(0, Math.min(1, (speed - 0.28) / 0.6));
-  if (rotorDisc) rotorDisc.material.opacity = blurAmt * 0.6;
+  if (rotorDisc) rotorDisc.material.opacity = blurAmt * 0.45;
   if (bladeMats) bladeMats.forEach(m => { m.opacity = 1 - 0.82 * blurAmt; });
   if (tailPivot) tailPivot.rotation.z -= dt * 52 * speed;
   // take-off: only once the rotor is up to speed does the aircraft leave the pad
