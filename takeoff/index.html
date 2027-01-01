@@ -125,6 +125,28 @@ const blobTex = new THREE.CanvasTexture(bc);
 const blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false, opacity: 0 }));
 blob.rotation.x = -Math.PI / 2; blob.position.y = 0.37; blob.renderOrder = 2; scene.add(blob);
 
+// rotor blur: a translucent streaked disc that fades in once the blades are moving fast
+const rc = document.createElement('canvas'); rc.width = rc.height = 512;
+const rx = rc.getContext('2d');
+rx.clearRect(0, 0, 512, 512);
+for (let i = 0; i < 420; i++) {
+  const a0 = Math.random() * Math.PI * 2, span = 0.25 + Math.random() * 1.5;
+  const r0 = 40 + Math.random() * 200, r1 = Math.min(254, r0 + 12 + Math.random() * 60);
+  rx.beginPath();
+  rx.arc(256, 256, (r0 + r1) / 2, a0, a0 + span);
+  rx.strokeStyle = 'rgba(236,238,234,' + (0.12 + Math.random() * 0.22).toFixed(3) + ')';
+  rx.lineWidth = 2 + Math.random() * 5;
+  rx.stroke();
+}
+const rgrad = rx.createRadialGradient(256, 256, 30, 256, 256, 256);
+rgrad.addColorStop(0, 'rgba(216,220,216,0.55)');
+rgrad.addColorStop(0.55, 'rgba(216,220,216,0.38)');
+rgrad.addColorStop(0.92, 'rgba(216,220,216,0.62)');
+rgrad.addColorStop(1, 'rgba(210,214,210,0)');
+rx.fillStyle = rgrad; rx.beginPath(); rx.arc(256, 256, 256, 0, Math.PI * 2); rx.fill();
+const rotorBlurTex = new THREE.CanvasTexture(rc); rotorBlurTex.colorSpace = THREE.SRGBColorSpace;
+let rotorDisc = null, bladeMats = null;
+
 let rotorPivot = null, tailPivot = null, spinning = false, speed = 0, craft = null, baseY = 0, lift = 0, rig = null, travel = 0, drift = 0;
 const mergedParts = [];
 const hud = document.getElementById('hud');
@@ -174,6 +196,20 @@ new GLTFLoader().load('assets/hind_cc/scene_2k.gltf', g => {
     rotorPivot = new THREE.Object3D(); rotorPivot.position.set(0, ySum / blades.length, 0); scene.add(rotorPivot);
     blades.forEach(o => rotorPivot.attach(o));
   }
+  blades.forEach(b => { if (b.material) { b.material = b.material.clone(); b.material.transparent = true; b.material.depthWrite = false; } });
+  bladeMats = blades.map(b => b.material).filter(Boolean);
+  if (rotorPivot && blades.length) {
+    const rb = new THREE.Box3().setFromObject(rotorPivot);
+    const rs = rb.getSize(new THREE.Vector3());
+    const rotorR = Math.max(rs.x, rs.z) * 0.5 * 0.97;
+    rotorDisc = new THREE.Mesh(new THREE.CircleGeometry(rotorR, 72),
+      new THREE.MeshBasicMaterial({ map: rotorBlurTex, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, color: 0xb9beb8 }));
+    rotorDisc.rotation.x = -Math.PI / 2;
+    rotorDisc.position.y = 0.02;
+    rotorDisc.castShadow = false; rotorDisc.receiveShadow = false;
+    rotorPivot.add(rotorDisc);
+    console.log('ROTOR_DISC r=' + rotorR.toFixed(2));
+  }
   if (tailBlades.length) {
     const wp = tailBlades[0].getWorldPosition(new THREE.Vector3());
     tailPivot = new THREE.Object3D(); tailPivot.position.copy(wp); scene.add(tailPivot);
@@ -197,12 +233,17 @@ new GLTFLoader().load('assets/hind_cc/scene_2k.gltf', g => {
 go.addEventListener('click', () => { spinning = !spinning; go.textContent = spinning ? 'shutting down' : 'tap to take off'; });
 if (new URLSearchParams(location.search).get('auto') === '1') { spinning = true; go.textContent = 'shutting down'; }
 
+const ORBIT = new URLSearchParams(location.search).get('orbit') === '1';
+if (ORBIT) controls.enabled = false;
 const clock = new THREE.Clock();
 function loop() {
   requestAnimationFrame(loop);
   const dt = Math.min(clock.getDelta(), 0.05);
   speed += ((spinning ? 1 : 0) - speed) * Math.min(1, dt * 1.1);
   if (rotorPivot) rotorPivot.rotation.y += dt * 24 * speed;
+  const blurAmt = Math.max(0, Math.min(1, (speed - 0.28) / 0.6));
+  if (rotorDisc) rotorDisc.material.opacity = blurAmt * 0.6;
+  if (bladeMats) bladeMats.forEach(m => { m.opacity = 1 - 0.82 * blurAmt; });
   if (tailPivot) tailPivot.rotation.z -= dt * 52 * speed;
   // take-off: only once the rotor is up to speed does the aircraft leave the pad
   const wantLift = (spinning && speed > 0.88) ? 1 : 0;
@@ -228,11 +269,18 @@ function loop() {
   for (let i = 0; i < N; i++) { let y = p.getY(i) + dt * (0.3 + seed[i] * 0.8) * (0.2 + speed); if (y > 1.9) y = 0.02; p.setY(i, y); }
   p.needsUpdate = true;
   dust.material.opacity = speed * 0.62 * (1 - lift * 0.45);
-  controls.update();
+  if (ORBIT) {
+    const t = clock.elapsedTime * 0.11;
+    const rad = 27;
+    cam.position.set(Math.sin(t) * rad, 4.6, Math.cos(t) * rad);
+    cam.lookAt(0, 3.2 + lift * 3.0, -travel * 0.6);
+  } else {
+    controls.update();
+  }
   r.render(scene, cam);
 }
 loop();
-window.__state = () => ({ blob: +blob.material.opacity.toFixed(2), bx: +blob.position.x.toFixed(1), bz: +blob.position.z.toFixed(1), speed: +speed.toFixed(2), lift: +lift.toFixed(2), travel: +travel.toFixed(1), y: rig ? +rig.position.y.toFixed(2) : null });
+window.__state = () => ({ disc: rotorDisc ? { r: +rotorDisc.geometry.parameters.radius.toFixed(2), op: +rotorDisc.material.opacity.toFixed(2), vis: rotorDisc.visible } : null, blob: +blob.material.opacity.toFixed(2), bx: +blob.position.x.toFixed(1), bz: +blob.position.z.toFixed(1), speed: +speed.toFixed(2), lift: +lift.toFixed(2), travel: +travel.toFixed(1), y: rig ? +rig.position.y.toFixed(2) : null });
 window.__info = () => ({ calls: r.info.render.calls, tris: r.info.render.triangles, blades: rotorPivot ? rotorPivot.children.length : 0 });
 addEventListener('resize', () => { cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); r.setSize(innerWidth, innerHeight); if (!userMoved) fitCam(); });
 </script></body></html>
